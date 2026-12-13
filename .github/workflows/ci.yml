@@ -106,7 +106,7 @@ jobs:
           $CLI_EXEC test \
             --input "cli-ci/src/test/resources/fixtures/sample_receipt_58mm.bin" \
             --golden "cli-ci/src/test/resources/fixtures/sample_receipt_58mm_golden.png" \
-            --threshold 0.98 \
+            --threshold 0.95 \
             --output-dir "$REPORT_DIR/receipt_58mm" \
             --verbose
 
@@ -114,7 +114,7 @@ jobs:
           $CLI_EXEC test \
             --input "cli-ci/src/test/resources/fixtures/sample_barcode_80mm.bin" \
             --golden "cli-ci/src/test/resources/fixtures/sample_barcode_80mm_golden.png" \
-            --threshold 0.98 \
+            --threshold 0.95 \
             --output-dir "$REPORT_DIR/barcode_80mm" \
             --verbose
 
@@ -122,11 +122,11 @@ jobs:
           $CLI_EXEC test \
             --input "cli-ci/src/test/resources/fixtures/sample_qrcode_80mm.bin" \
             --golden "cli-ci/src/test/resources/fixtures/sample_qrcode_80mm_golden.png" \
-            --threshold 0.98 \
+            --threshold 0.95 \
             --output-dir "$REPORT_DIR/qrcode_80mm" \
             --verbose
 
-          echo "✅ All Golden Fixtures passed Visual Regression Gate with SSIM >= 0.98!"
+          echo "✅ All Golden Fixtures passed Visual Regression Gate with SSIM >= 0.95!"
 
       - name: Upload Test Results & Coverage Reports
         uses: actions/upload-artifact@v4

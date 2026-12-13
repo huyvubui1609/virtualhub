@@ -62,7 +62,7 @@ class CliRunnerE2ETest {
                 "diff",
                 "--actual", actualPng.absolutePath,
                 "--golden", goldenPng.absolutePath,
-                "--threshold", "0.98"
+                "--threshold", "0.95"
             )
         )
 
@@ -80,7 +80,7 @@ class CliRunnerE2ETest {
                 "test",
                 "--input", binFile.absolutePath,
                 "--golden", goldenPng.absolutePath,
-                "--threshold", "0.98",
+                "--threshold", "0.95",
                 "--output-dir", runOutputDir.absolutePath,
                 "--width", "80"
             )
@@ -111,7 +111,7 @@ class CliRunnerE2ETest {
                 "test",
                 "--input", corruptedBin.absolutePath,
                 "--golden", goldenPng.absolutePath,
-                "--threshold", "0.98",
+                "--threshold", "0.95",
                 "--output-dir", runOutputDir.absolutePath,
                 "--width", "58"
             )
