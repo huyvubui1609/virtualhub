@@ -38,6 +38,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35'
 
       - name: (Linux) Install Headless Graphics & System Fonts
         if: runner.os == 'Linux'
@@ -70,7 +72,7 @@ jobs:
 
       - name: Run Monorepo Test Suites (:core, :studio, :sdk-android, :cli-ci)
         shell: bash
-        run: ./gradlew test --stacktrace --info
+        run: ./gradlew test --stacktrace
 
       - name: Run Static Analysis & Verification Checks
         shell: bash
@@ -92,9 +94,9 @@ jobs:
 
           # Determine CLI binary location by OS
           if [ "${{ runner.os }}" = "Windows" ]; then
-            CLI_EXEC="./cli-ci/build/install/cli-ci/bin/virtualhub-cli.bat"
+            CLI_EXEC="./cli-ci/build/install/virtualhub-cli/bin/virtualhub-cli.bat"
           else
-            CLI_EXEC="./cli-ci/build/install/cli-ci/bin/virtualhub-cli"
+            CLI_EXEC="./cli-ci/build/install/virtualhub-cli/bin/virtualhub-cli"
           fi
 
           chmod +x "$CLI_EXEC" 2>/dev/null || true
