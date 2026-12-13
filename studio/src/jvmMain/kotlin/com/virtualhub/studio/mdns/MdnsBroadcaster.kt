@@ -1,6 +1,8 @@
 package com.virtualhub.studio.mdns
 
+import java.net.Inet4Address
 import java.net.InetAddress
+import java.net.NetworkInterface
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.jmdns.JmDNS
 import javax.jmdns.ServiceInfo
@@ -24,8 +26,8 @@ class MdnsBroadcaster(
 
         Thread({
             try {
-                val localHost = InetAddress.getLocalHost()
-                val instance = JmDNS.create(localHost)
+                val hostAddress = selectBestPhysicalAddress()
+                val instance = JmDNS.create(hostAddress)
                 this.jmdns = instance
 
                 val txtRecord = HashMap<String, String>().apply {
@@ -45,7 +47,7 @@ class MdnsBroadcaster(
                 this.serviceInfo = info
                 instance.registerService(info)
             } catch (ignored: Throwable) {
-                // If local loopback lacks multicast route, gracefully continue without crashing
+                // If local network lacks multicast route, gracefully continue without crashing
             }
         }, "VirtualHub-mDNS-Broadcaster").apply {
             isDaemon = true
@@ -61,5 +63,68 @@ class MdnsBroadcaster(
         } catch (ignored: Throwable) {}
         serviceInfo = null
         jmdns = null
+    }
+
+    companion object {
+        /**
+         * Selects the best physical LAN IPv4 interface, filtering out loopback, inactive,
+         * and virtual interfaces (WSL, Hyper-V, Docker, VMware, VirtualBox).
+         */
+        fun selectBestPhysicalAddress(): InetAddress {
+            val candidates = mutableListOf<Pair<InetAddress, Int>>()
+
+            try {
+                val interfaces = NetworkInterface.getNetworkInterfaces()
+                if (interfaces != null) {
+                    for (iface in interfaces) {
+                        if (!iface.isUp || iface.isLoopback || iface.isPointToPoint) continue
+
+                        val name = (iface.name ?: "").lowercase()
+                        val displayName = (iface.displayName ?: "").lowercase()
+
+                        // Skip virtual/container/hypervisor adapters
+                        val isVirtual = name.contains("veth") ||
+                                name.contains("docker") ||
+                                name.contains("wsl") ||
+                                name.contains("vmnet") ||
+                                name.contains("vbox") ||
+                                displayName.contains("virtual") ||
+                                displayName.contains("hyper-v") ||
+                                displayName.contains("wsl") ||
+                                displayName.contains("vethernet") ||
+                                displayName.contains("vmware") ||
+                                displayName.contains("virtualbox")
+
+                        if (isVirtual) continue
+
+                        for (addr in iface.inetAddresses) {
+                            if (addr is Inet4Address && !addr.isLoopbackAddress && !addr.isLinkLocalAddress) {
+                                val ip = addr.hostAddress ?: continue
+                                val priority = when {
+                                    ip.startsWith("192.168.") -> 100
+                                    ip.startsWith("10.") -> 90
+                                    isPrivate172(ip) -> 80
+                                    addr.isSiteLocalAddress -> 60
+                                    else -> 50
+                                }
+                                candidates.add(addr to priority)
+                            }
+                        }
+                    }
+                }
+            } catch (ignored: Throwable) {}
+
+            candidates.sortByDescending { it.second }
+            return candidates.firstOrNull()?.first ?: runCatching { InetAddress.getLocalHost() }.getOrDefault(InetAddress.getLoopbackAddress())
+        }
+
+        private fun isPrivate172(ip: String): Boolean {
+            val parts = ip.split(".")
+            if (parts.size >= 2 && parts[0] == "172") {
+                val second = parts[1].toIntOrNull() ?: 0
+                return second in 16..31
+            }
+            return false
+        }
     }
 }

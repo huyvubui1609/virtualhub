@@ -70,4 +70,29 @@ class ThermalRollModelTest {
         assertEquals(16, bitmap.width)
         assertEquals(8, bitmap.height)
     }
+
+    @Test
+    fun testTicketEvictionWhenExceedingMaxTickets() {
+        val model = ThermalRollModel(PaperWidth.WIDTH_80MM, maxTickets = 3)
+        assertEquals(1, model.tickets.size)
+
+        model.addNode(TextNode("Ticket 1\n"))
+        model.addNode(CutPaperNode(isPartial = false))
+        assertEquals(2, model.tickets.size)
+
+        model.addNode(TextNode("Ticket 2\n"))
+        model.addNode(CutPaperNode(isPartial = false))
+        assertEquals(3, model.tickets.size)
+
+        // Exceeding maxTickets: oldest ticket is evicted
+        model.addNode(TextNode("Ticket 3\n"))
+        model.addNode(CutPaperNode(isPartial = false))
+        assertEquals(3, model.tickets.size)
+
+        for (i in 4..10) {
+            model.addNode(TextNode("Ticket $i\n"))
+            model.addNode(CutPaperNode(isPartial = false))
+            assertEquals(3, model.tickets.size)
+        }
+    }
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.virtualhub.core.ast.Alignment
 import com.virtualhub.core.ast.HriPosition
 import com.virtualhub.core.ast.UnderlineMode
+import com.virtualhub.core.barcode.Barcode1DEncoder
 import kotlinx.coroutines.launch
 import kotlin.math.max
 
@@ -282,28 +283,22 @@ private fun DrawScope.drawBarcodeElement(
     val barHeight = barcode.heightDots.toFloat()
     val modWidth = barcode.moduleWidth.toFloat().coerceIn(1.5f, 4.0f)
 
-    // Calculate approximate barcode width
-    val totalBarcodeWidth = (data.length * 11 + 35) * modWidth
+    // Authentic ISO 1D Barcode modules (Code128 / EAN-13)
+    val modules = Barcode1DEncoder.encode(barcode.type, data)
+    val totalBarcodeWidth = modules.size * modWidth
     val posX = when (element.alignment) {
         Alignment.CENTER -> startX + max(0f, (printableWidth - totalBarcodeWidth) / 2f)
         Alignment.RIGHT -> startX + max(0f, printableWidth - totalBarcodeWidth)
         Alignment.LEFT -> startX
     }
 
-    var barX = posX
-    // Pseudo-deterministic barcode stripes based on data characters
-    for (i in data.indices) {
-        val charCode = data[i].code
-        for (b in 0 until 6) {
-            val isBar = ((charCode shr b) and 1) == 1
-            if (isBar) {
-                drawRect(
-                    color = ThermalBurnColor,
-                    topLeft = Offset(barX, startY),
-                    size = Size(modWidth * 1.5f, barHeight)
-                )
-            }
-            barX += modWidth * 2f
+    for (i in modules.indices) {
+        if (modules[i]) {
+            drawRect(
+                color = ThermalBurnColor,
+                topLeft = Offset(posX + i * modWidth, startY),
+                size = Size(modWidth, barHeight)
+            )
         }
     }
 

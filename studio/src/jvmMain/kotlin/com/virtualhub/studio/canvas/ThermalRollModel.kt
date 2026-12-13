@@ -3,6 +3,7 @@ package com.virtualhub.studio.canvas
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.virtualhub.core.ast.*
+import com.virtualhub.core.barcode.QrCodeEncoder
 import java.util.concurrent.CopyOnWriteArrayList
 
 enum class PaperWidth(val printableDots: Int, val paperWidthDots: Int, val label: String) {
@@ -79,7 +80,8 @@ class ReceiptTicket(
  * State container for the continuous Skia 2D thermal paper roll.
  */
 class ThermalRollModel(
-    initialPaperWidth: PaperWidth = PaperWidth.WIDTH_80MM
+    initialPaperWidth: PaperWidth = PaperWidth.WIDTH_80MM,
+    val maxTickets: Int = 100
 ) {
     var paperWidth: PaperWidth = initialPaperWidth
     val tickets = CopyOnWriteArrayList<ReceiptTicket>()
@@ -153,7 +155,7 @@ class ThermalRollModel(
             }
             is QrCodeNode -> {
                 flushLine()
-                val matrix = generateQrMatrix(node.data)
+                val matrix = generateQrMatrix(node.data, node.ecc)
                 val qrSizeDots = matrix.size * node.moduleSize.coerceIn(2, 10)
                 currentTicket.elements.add(
                     ReceiptElement.QrElement(
@@ -180,6 +182,7 @@ class ThermalRollModel(
                 val next = ReceiptTicket()
                 tickets.add(next)
                 currentTicket = next
+                evictOldTicketsIfNeeded()
             }
             is ResetPrinterNode -> {
                 reset()
@@ -187,6 +190,12 @@ class ThermalRollModel(
             is DrawerPulseNode -> {
                 // Handled in hardware controller & audio pipeline
             }
+        }
+    }
+
+    private fun evictOldTicketsIfNeeded() {
+        while (tickets.size > maxTickets && tickets.size > 1) {
+            tickets.removeAt(0)
         }
     }
 
@@ -250,58 +259,13 @@ class ThermalRollModel(
         }
 
         /**
-         * Synthesizes 2D QR Code module matrix with authentic finder patterns, timing belts, and data modules.
+         * Synthesizes 2D QR Code module matrix using ISO/IEC 18004 pure Kotlin encoder.
          */
-        fun generateQrMatrix(data: String): Array<BooleanArray> {
-            val size = 25 // Standard Version 2 QR matrix (25x25)
-            val matrix = Array(size) { BooleanArray(size) { false } }
-
-            // 1. Finder patterns (7x7) at top-left, top-right, bottom-left
-            drawFinderPattern(matrix, 0, 0)
-            drawFinderPattern(matrix, size - 7, 0)
-            drawFinderPattern(matrix, 0, size - 7)
-
-            // 2. Timing patterns connecting top-left to top-right and bottom-left
-            for (i in 7 until size - 7) {
-                matrix[6][i] = (i % 2 == 0)
-                matrix[i][6] = (i % 2 == 0)
-            }
-
-            // 3. Modulate payload data pseudo-randomly based on string hash
-            val hash = data.hashCode()
-            var bit = 0
-            for (r in 0 until size) {
-                for (c in 0 until size) {
-                    if (isReservedQrModule(r, c, size)) continue
-                    val pseudoRandomBit = ((hash shr (bit % 31)) and 1) xor ((r + c + bit) % 2)
-                    matrix[r][c] = (pseudoRandomBit == 1)
-                    bit++
-                }
-            }
-
-            return matrix
-        }
-
-        private fun drawFinderPattern(matrix: Array<BooleanArray>, row: Int, col: Int) {
-            for (r in 0 until 7) {
-                for (c in 0 until 7) {
-                    val isBorder = (r == 0 || r == 6 || c == 0 || c == 6)
-                    val isCenter = (r in 2..4 && c in 2..4)
-                    matrix[row + r][col + c] = (isBorder || isCenter)
-                }
-            }
-        }
-
-        private fun isReservedQrModule(r: Int, c: Int, size: Int): Boolean {
-            // Top-left
-            if (r < 8 && c < 8) return true
-            // Top-right
-            if (r < 8 && c >= size - 8) return true
-            // Bottom-left
-            if (r >= size - 8 && c < 8) return true
-            // Timing lines
-            if (r == 6 || c == 6) return true
-            return false
+        fun generateQrMatrix(
+            data: String,
+            ecc: QrErrorCorrection = QrErrorCorrection.LEVEL_M
+        ): Array<BooleanArray> {
+            return QrCodeEncoder.encode(data, ecc)
         }
     }
 }
