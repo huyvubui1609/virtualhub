@@ -1,0 +1,5 @@
+#!/bin/sh
+# VirtualHub Pre-Commit Hook
+echo "🛡️ Running VirtualHub Pre-Commit Gate..."
+powershell -NoProfile -ExecutionPolicy Bypass -File ./tool/pre_commit_check.ps1
+exit $?

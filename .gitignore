@@ -1,0 +1,66 @@
+# ==============================================================================
+# VirtualHub — Git Ignore Rules
+# Pure Kotlin Multiplatform (KMP) & Compose Multiplatform (CMP)
+# Modules: :core (KMP), :studio (CMP Desktop/Web), :sdk-android (Kotlin AAR), :cli-ci (JVM CLI)
+# ==============================================================================
+
+# OS & Editor Temporary Files
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+ehthumbs.db
+*.bak
+*.tmp
+*~
+*.swp
+*.log
+
+# IntelliJ IDEA & Android Studio
+*.iml
+.idea/
+captures/
+
+# Visual Studio Code
+.vscode/
+
+# Gradle & Kotlin / Java Build Outputs
+.gradle/
+build/
+bin/
+out/
+*.class
+*.jar
+*.war
+*.ear
+*.aar
+*.apk
+local.properties
+.kotlin/
+
+# Windows Desktop Native / Skiko
+*.dll
+*.vcxproj.user
+*.suo
+*.user
+
+# Secrets & Local Properties (Defense-in-Depth)
+.env*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+key.properties
+secrets.properties
+google-services.json
+
+# CodeGraph & Graphify Tooling Caches
+.codegraph/
+graphify-out/
+.hallmark/
+.agents/
+
+# Whitelist Repository Assets & Test Fixtures
+!studio/assets/audio/*.wav
+!cli-ci/test/fixtures/**/*.png
+!cli-ci/test/fixtures/**/*.bin

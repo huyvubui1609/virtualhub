@@ -1,0 +1,31 @@
+# ==============================================================================
+# VirtualHub — Git Attributes & Line-Ending Normalization
+# ==============================================================================
+
+# Normalize all text files to LF in repository
+* text=auto eol=lf
+
+# Windows scripts require CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary file types used across VirtualHub
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.wav binary
+*.bin binary
+*.jar binary
+*.aar binary
+*.ttf binary
+
+# GitHub Linguist Overrides
+graphify-out/** linguist-generated=true
+graphify-out/** linguist-detectable=false
+graphify-out/** linguist-vendored=true
+*.html linguist-detectable=false
+*.html linguist-generated=true
+*.md linguist-documentation=true
+studio/assets/audio/** linguist-vendored=true
+cli-ci/test/fixtures/** linguist-vendored=true
