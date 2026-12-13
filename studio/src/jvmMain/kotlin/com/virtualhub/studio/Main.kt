@@ -2,6 +2,7 @@ package com.virtualhub.studio
 
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowState
@@ -27,6 +28,7 @@ fun main() = application {
             exitApplication()
         },
         title = "VirtualHub // Peripheral Studio & Hardware Workbench",
+        icon = painterResource("icon.png"),
         state = WindowState(width = 1320.dp, height = 900.dp)
     ) {
         StudioTheme {
