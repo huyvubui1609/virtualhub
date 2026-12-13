@@ -20,7 +20,6 @@ jobs:
         os: [ubuntu-latest, windows-latest]
 
     env:
-      VIRTUALHUB_DEBUG: "1"
       JAVA_TOOL_OPTIONS: "-Djava.awt.headless=true -Dorg.jetbrains.skiko.renderApi=SOFTWARE"
 
     steps:
@@ -107,24 +106,21 @@ jobs:
             --input "cli-ci/src/test/resources/fixtures/sample_receipt_58mm.bin" \
             --golden "cli-ci/src/test/resources/fixtures/sample_receipt_58mm_golden.png" \
             --threshold 0.95 \
-            --output-dir "$REPORT_DIR/receipt_58mm" \
-            --verbose
+            --output-dir "$REPORT_DIR/receipt_58mm"
 
           echo "2. Testing 80mm Barcode Receipt..."
           $CLI_EXEC test \
             --input "cli-ci/src/test/resources/fixtures/sample_barcode_80mm.bin" \
             --golden "cli-ci/src/test/resources/fixtures/sample_barcode_80mm_golden.png" \
             --threshold 0.95 \
-            --output-dir "$REPORT_DIR/barcode_80mm" \
-            --verbose
+            --output-dir "$REPORT_DIR/barcode_80mm"
 
           echo "3. Testing 80mm VietQR Receipt..."
           $CLI_EXEC test \
             --input "cli-ci/src/test/resources/fixtures/sample_qrcode_80mm.bin" \
             --golden "cli-ci/src/test/resources/fixtures/sample_qrcode_80mm_golden.png" \
             --threshold 0.95 \
-            --output-dir "$REPORT_DIR/qrcode_80mm" \
-            --verbose
+            --output-dir "$REPORT_DIR/qrcode_80mm"
 
           echo "✅ All Golden Fixtures passed Visual Regression Gate with SSIM >= 0.95!"
 

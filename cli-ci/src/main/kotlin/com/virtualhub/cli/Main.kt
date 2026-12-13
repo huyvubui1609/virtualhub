@@ -35,8 +35,7 @@ fun runCli(args: Array<String>): Int {
     }
 
     val verbose = args.contains("--verbose") ||
-        System.getenv("VIRTUALHUB_DEBUG") in listOf("1", "true", "TRUE") ||
-        System.getenv("CI") == "true"
+        System.getenv("VIRTUALHUB_DEBUG") in listOf("1", "true", "TRUE")
 
     val command = args[0]
     val cmdArgs = args.drop(1)
