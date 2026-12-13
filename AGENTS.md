@@ -210,10 +210,20 @@ Since VirtualHub is maintained as a focused solo project, reject complex GitFlow
      git checkout -b spike/<feature-name>
      ```
    - Merge back via squash/fast-forward if successful; discard immediately if dead end.
-3. **Milestone Tagging:**
-   - Upon completing each architectural Phase, create an annotated tag:
+3. **Milestone Tagging (Semantic Versioning):**
+   - Upon completing each architectural Phase or major milestone, create a clean SemVer annotated tag (`v0.1.0`, `v0.2.0`, `v0.3.0`, etc. — **NEVER** append `-phaseN` suffixes):
      ```bash
-     git tag -a v0.1.0-phase1 -m "Milestone: Phase 1 Core Protocol Engine completed"
+     # Phase 1: Core Protocol Engine
+     git tag -a v0.1.0 -m "Milestone: Phase 1 Core Protocol Engine completed"
+
+     # Phase 2: Virtual Peripheral Studio
+     git tag -a v0.2.0 -m "Milestone: Phase 2 Virtual Peripheral Studio completed"
+
+     # Phase 3: Android Peripheral Driver SDK
+     git tag -a v0.3.0 -m "Milestone: Phase 3 Android Driver SDK completed"
+
+     # Phase 4: Headless CI Regression Runner
+     git tag -a v0.4.0 -m "Milestone: Phase 4 Headless CI Runner completed"
      ```
 
 ### 🔒 Mandatory 4-Step Gate (Before any `git commit` or `git push`):
