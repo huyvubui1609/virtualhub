@@ -1,0 +1,148 @@
+name: VirtualHub Monorepo CI & Visual Regression Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-verify:
+    name: Build & Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    env:
+      VIRTUALHUB_DEBUG: "1"
+      JAVA_TOOL_OPTIONS: "-Djava.awt.headless=true -Dorg.jetbrains.skiko.renderApi=SOFTWARE"
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "gradle"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: (Linux) Install Headless Graphics & System Fonts
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-glx \
+            xvfb \
+            fontconfig \
+            fonts-dejavu-core \
+            fonts-freefont-ttf
+
+      - name: Verbose Diagnostic Environment Inspection
+        shell: bash
+        run: |
+          echo "=============================================================================="
+          echo " VirtualHub CI Diagnostic Environment Inspection"
+          echo "=============================================================================="
+          echo "OS: $(uname -s 2>/dev/null || echo Windows)"
+          echo "Host Architecture: $(uname -m 2>/dev/null || echo $PROCESSOR_ARCHITECTURE)"
+          echo "DISPLAY Environment: ${DISPLAY:-UNSET (Headless Mode)}"
+          echo "Java Runtime: $(java -version 2>&1 | head -n 1)"
+          echo "Android Home: $ANDROID_HOME"
+          echo "Java Tool Options: $JAVA_TOOL_OPTIONS"
+          echo "=============================================================================="
+
+      - name: Grant Execute Permission to Gradle Wrapper
+        if: runner.os != 'Windows'
+        run: chmod +x gradlew
+
+      - name: Run Monorepo Test Suites (:core, :studio, :sdk-android, :cli-ci)
+        shell: bash
+        run: ./gradlew test --stacktrace --info
+
+      - name: Run Static Analysis & Verification Checks
+        shell: bash
+        run: ./gradlew check --stacktrace
+
+      - name: Build Headless CLI Distribution
+        shell: bash
+        run: ./gradlew :cli-ci:installDist :cli-ci:fatJar --stacktrace
+
+      - name: Execute Visual Regression Gate (Golden Suite Verification)
+        shell: bash
+        run: |
+          echo "=============================================================================="
+          echo " Running Visual Regression Gate (:cli-ci)"
+          echo "=============================================================================="
+          
+          REPORT_DIR="build/reports/visualhub-ci"
+          mkdir -p "$REPORT_DIR"
+
+          # Determine CLI binary location by OS
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            CLI_EXEC="./cli-ci/build/install/cli-ci/bin/virtualhub-cli.bat"
+          else
+            CLI_EXEC="./cli-ci/build/install/cli-ci/bin/virtualhub-cli"
+          fi
+
+          chmod +x "$CLI_EXEC" 2>/dev/null || true
+
+          echo "1. Testing 58mm Coffee Receipt..."
+          $CLI_EXEC test \
+            --input "cli-ci/src/test/resources/fixtures/sample_receipt_58mm.bin" \
+            --golden "cli-ci/src/test/resources/fixtures/sample_receipt_58mm_golden.png" \
+            --threshold 0.99 \
+            --output-dir "$REPORT_DIR/receipt_58mm" \
+            --verbose
+
+          echo "2. Testing 80mm Barcode Receipt..."
+          $CLI_EXEC test \
+            --input "cli-ci/src/test/resources/fixtures/sample_barcode_80mm.bin" \
+            --golden "cli-ci/src/test/resources/fixtures/sample_barcode_80mm_golden.png" \
+            --threshold 0.99 \
+            --output-dir "$REPORT_DIR/barcode_80mm" \
+            --verbose
+
+          echo "3. Testing 80mm VietQR Receipt..."
+          $CLI_EXEC test \
+            --input "cli-ci/src/test/resources/fixtures/sample_qrcode_80mm.bin" \
+            --golden "cli-ci/src/test/resources/fixtures/sample_qrcode_80mm_golden.png" \
+            --threshold 0.99 \
+            --output-dir "$REPORT_DIR/qrcode_80mm" \
+            --verbose
+
+          echo "✅ All Golden Fixtures passed Visual Regression Gate with SSIM >= 0.99!"
+
+      - name: Upload Test Results & Coverage Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports-${{ matrix.os }}
+          path: |
+            **/build/reports/tests/
+            **/build/test-results/
+          retention-days: 14
+
+      - name: Upload Visual Regression Failure Diff Artifacts (actual, golden, diff)
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-regression-diff-artifacts-${{ matrix.os }}
+          path: |
+            build/reports/visualhub-ci/
+            **/diff_highlight.png
+            **/actual.png
+            **/golden.png
+          retention-days: 14

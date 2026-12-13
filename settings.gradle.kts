@@ -23,3 +23,4 @@ rootProject.name = "virtualhub"
 include(":core")
 include(":studio")
 include(":sdk-android")
+include(":cli-ci")
