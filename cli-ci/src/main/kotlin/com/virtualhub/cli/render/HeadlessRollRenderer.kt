@@ -18,6 +18,25 @@ import javax.imageio.ImageIO
 class HeadlessRollRenderer(
     private val verbose: Boolean = false
 ) {
+    companion object {
+        private val regularFont: Font by lazy {
+            loadBundledFont("/fonts/JetBrainsMono-Regular.ttf") ?: Font(Font.MONOSPACED, Font.PLAIN, 18)
+        }
+        private val boldFont: Font by lazy {
+            loadBundledFont("/fonts/JetBrainsMono-Bold.ttf") ?: Font(Font.MONOSPACED, Font.BOLD, 18)
+        }
+
+        private fun loadBundledFont(resourcePath: String): Font? {
+            return try {
+                HeadlessRollRenderer::class.java.getResourceAsStream(resourcePath)?.use { stream ->
+                    Font.createFont(Font.TRUETYPE_FONT, stream)
+                }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
     init {
         // Enforce headless graphics mode and software rendering
         System.setProperty("java.awt.headless", "true")
@@ -80,6 +99,7 @@ class HeadlessRollRenderer(
             val displayEnv = System.getenv("DISPLAY") ?: "UNSET (Headless)"
             val isHeadless = GraphicsEnvironment.isHeadless()
             println("[VirtualHub-Diagnostic] OS: $osName | DISPLAY: $displayEnv | AWT Headless: $isHeadless")
+            println("[VirtualHub-Diagnostic] Monospace Font: ${regularFont.family} (${regularFont.fontName}) | Bold: ${boldFont.fontName}")
             println("[VirtualHub-Diagnostic] Byte Stream Size: ${bytes.size} bytes | Roll Target: ${config.widthMm}mm (${config.widthDots} dots)")
         }
 
@@ -261,9 +281,9 @@ class HeadlessRollRenderer(
         val segmentMetrics = mutableListOf<SegmentRenderInfo>()
 
         for (seg in item.segments) {
-            val fontStyle = if (seg.style.bold) Font.BOLD else Font.PLAIN
             val fontSize = baseFontSize * seg.style.size.heightMult
-            var font = Font(Font.MONOSPACED, fontStyle, fontSize.toInt())
+            val baseFont = if (seg.style.bold) boldFont else regularFont
+            var font = baseFont.deriveFont(fontSize)
             if (seg.style.size.widthMult > 1) {
                 val at = AffineTransform.getScaleInstance(seg.style.size.widthMult.toDouble(), 1.0)
                 font = font.deriveFont(at)
@@ -339,7 +359,7 @@ class HeadlessRollRenderer(
         var barY = startY + 4
         if (item.node.hri == HriPosition.ABOVE || item.node.hri == HriPosition.BOTH) {
             // Draw HRI above
-            val hriFont = Font(Font.MONOSPACED, Font.PLAIN, 12)
+            val hriFont = regularFont.deriveFont(12f)
             g2d.font = hriFont
             val hriMetrics = g2d.getFontMetrics(hriFont)
             val hriW = hriMetrics.stringWidth(item.node.data)
@@ -357,7 +377,7 @@ class HeadlessRollRenderer(
 
         if (item.node.hri == HriPosition.BELOW || item.node.hri == HriPosition.BOTH) {
             // Draw HRI below
-            val hriFont = Font(Font.MONOSPACED, Font.PLAIN, 12)
+            val hriFont = regularFont.deriveFont(12f)
             g2d.font = hriFont
             val hriMetrics = g2d.getFontMetrics(hriFont)
             val hriW = hriMetrics.stringWidth(item.node.data)

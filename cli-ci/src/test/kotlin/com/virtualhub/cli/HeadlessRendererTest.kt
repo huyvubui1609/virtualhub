@@ -18,6 +18,13 @@ class HeadlessRendererTest {
     }
 
     @Test
+    fun testBundledFontLoaded() {
+        val stream = HeadlessRollRenderer::class.java.getResourceAsStream("/fonts/JetBrainsMono-Regular.ttf")
+        assertNotNull(stream, "Bundled JetBrainsMono font must be present on classpath")
+        stream.close()
+    }
+
+    @Test
     fun testRenderReceipt58mm() {
         val bytes = FixtureData.sampleReceipt58mm()
         val image = renderer.render(bytes, RenderConfig.ROLL_58MM)
