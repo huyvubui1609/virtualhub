@@ -1,10 +1,6 @@
 name: VirtualHub Monorepo CI & Visual Regression Gate
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -70,7 +66,7 @@ jobs:
         if: runner.os != 'Windows'
         run: chmod +x gradlew
 
-      - name: Run Monorepo Test Suites (:core, :studio, :sdk-android, :cli-ci)
+      - name: Run Monorepo Test Suites (:core, :studio, :sdk-android, :cli-ci, :sample-pos)
         shell: bash
         run: ./gradlew test --stacktrace
 

@@ -31,7 +31,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":core"))
+    api(project(":core"))
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.kotlin.test)
