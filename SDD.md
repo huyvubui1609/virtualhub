@@ -18,7 +18,7 @@
 ## 1. Architectural Blueprint & Monorepo Topology
 
 ### 1.1 Monorepo Module Layout
-VirtualHub is structured as a high-cohesion, low-coupling monorepo designed to run across mobile edge devices (Android), desktop workstations (Windows), and automated cloud runners (GitHub Actions CI). A web browser build (WebAssembly) is planned but not implemented:
+VirtualHub is structured as a high-cohesion, low-coupling monorepo designed to run across Android, iOS, desktop JVM workstations, and automated cloud runners (GitHub Actions CI). The shared `:core` uses Kotlin Multiplatform targets for JVM, Android (via JVM), iOS arm64, and iOS simulator. A web browser build is not implemented.
 
 ```
 virtualhub/
@@ -56,6 +56,10 @@ virtualhub/
 │   ├── bin/                      # CLI Entrypoint (virtualhub-cli)
 │   ├── lib/                      # Headless Skia Rasterizer & SSIM Pixel Diff Engine
 │   └── test/fixtures/            # Golden ESC/POS Sample Bytes & Reference Snapshots
+├── iosApp/                       # SwiftUI iOS Receipt Viewer (iOS 16+, XcodeGen)
+│   ├── ReceiptViewer/            # SwiftUI app and bundled ESC/POS fixtures
+│   ├── ReceiptViewerTests/       # iOS unit tests
+│   └── ReceiptViewerUITests/     # iOS UI tests
 └── docs/specs/                   # Byte-level Framing Specs, Opcodes & Bitmask Tables
 ```
 
@@ -457,7 +461,7 @@ graph TD
     ```
   - High-performance bitmap unpacking algorithms with zero runtime heap allocations per scanline.
 
-### 3.2 `:studio` Desktop Peripheral Studio (Web Planned, Not Implemented)
+### 3.2 `:studio` Desktop Peripheral Studio
 - **2D Skia Canvas Thermal Paper Simulation:**
   - Emulates an infinite continuous thermal paper roll.
   - Visual paper dimensions:

@@ -10,7 +10,7 @@
 - **Document Version:** 1.0.0
 - **Classification:** Public Source-Available Architectural Blueprint & System Specification
 - **Target Audience:** Point-of-Sale (POS) Engineers, IoT & Logistics Developers, Mobile Hardware Interop Architects, Automated QA Engineers
-- **Scope:** Virtual Peripheral Server (desktop JVM; web build not implemented), Universal Driver SDK (Android; desktop SDK not implemented), Automated CI Visual Regression Runner
+- **Scope:** Virtual Peripheral Server (desktop JVM; web build not implemented), Universal Driver SDK (Android; desktop SDK not implemented), iOS Receipt Viewer, Automated CI Visual Regression Runner
 
 ---
 
@@ -27,6 +27,7 @@ Engineering applications that interface with physical hardware peripherals (Poin
 **VirtualHub** is a source-available, cross-platform Virtual Hardware Peripheral & POS Protocol Mocking Harness. It eliminates the need for physical hardware during development and testing by delivering:
 - A high-fidelity **Virtual Peripheral Studio** (desktop JVM; web build not implemented) that acts as a real-time hardware emulator, receiving raw bytecode over standard network ports and visualizing thermal receipt rendering, paper cuts, barcode emissions, and cash drawer solenoid kicks.
 - A standardized, production-grade **Peripheral Driver SDK** (Android, Kotlin) providing deterministic connection lifecycle management, automated reconnection, and byte buffer serialization.
+- A **SwiftUI iOS Receipt Viewer** that renders bundled and imported ESC/POS dumps through the shared `:core` Kotlin Multiplatform engine.
 - A headless **Automated Visual Regression CLI** for continuous integration environments, converting raw ESC/POS byte streams into pixel-perfect PNG receipts for snapshot testing.
 
 ```mermaid
@@ -91,7 +92,8 @@ The system design strictly adheres to global hardware communication standards (*
 | :--- | :--- | :--- |
 | **Peripheral Studio (Desktop)** | Compose Desktop (JVM). Web (Wasm) build not implemented. | Cross-platform GPU-accelerated canvas rendering using Skia/Skiko; high-performance local Java NIO TCP/WebSocket server. |
 | **Receipt Rendering Engine** | Custom Skia Canvas & 2D Rasterizer | Pixel-accurate emulation of 58mm (384 dots) and 80mm (576 dots) continuous thermal paper roll formatting. |
-| **Android Driver SDK** | Kotlin Android library; shares the protocol engine with `:core` (Kotlin Multiplatform, JVM target) | Modern coroutines-based structured concurrency; zero external dependencies; clean layered architecture. |
+| **Android Driver SDK** | Kotlin Android library; shares the protocol engine with `:core` (Kotlin Multiplatform: JVM, Android via JVM) | Modern coroutines-based structured concurrency; zero external dependencies; clean layered architecture. |
+| **iOS Receipt Viewer** | SwiftUI; static `VirtualHubCore` framework (`:core`, iOS arm64 + simulator) | Renders bundled and imported ESC/POS dumps locally on iOS 16+. |
 | **Network & Transport Layer** | Raw Non-Blocking Sockets (Java NIO) | Low-latency TCP listener on standard POS RAW port `9100`; RFC 6455 WebSocket server. |
 | **Discovery Protocol** | mDNS / DNS-SD (`_escpos._tcp.local`) | Zero-configuration local network discovery allowing Android apps to auto-discover the VirtualHub studio. |
 | **Headless CI Runner** | Kotlin / Skiko CLI (JVM) | Standalone command-line executable that consumes raw byte dumps and outputs deterministic PNG snapshots for GitHub Actions. |

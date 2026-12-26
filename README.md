@@ -24,8 +24,26 @@ Engineering software for physical POS peripherals such as thermal receipt printe
 **VirtualHub** (`VIRTUALHUB-CORE-V1`) provides software peripherals for development and testing:
 - **Virtual Peripheral Studio (`:studio`):** A Compose Desktop (JVM) emulator with a 2D thermal paper roll canvas (58mm/80mm at 203 DPI), Java NIO TCP (`:9100`), WebSocket (`:9101`), Zeroconf mDNS discovery, and mechanical audio playback. The web build is not implemented.
 - **Universal Android Driver SDK (`:sdk-android`):** A zero-dependency, pure Kotlin driver library (Android API 24+) with a fluent `ReceiptBuilder` DSL, Channel-based atomic command serialization, non-blocking Java NIO socket transport, and mDNS auto-discovery.
+- **iOS Receipt Viewer (`iosApp/`):** A SwiftUI app that renders bundled ESC/POS samples and local `.bin` files through the shared Kotlin Multiplatform `:core` engine.
 - **Headless Visual Regression CLI (`:cli-ci`):** A standalone headless command-line runner that decodes raw ESC/POS byte dumps, renders offscreen Skia receipt images, and enforces automated **Structural Similarity Index Measure (SSIM)** pixel gates in cloud CI/CD pipelines.
 - **Sample POS Showcase App (`:sample-pos`):** A Jetpack Compose Android POS application demonstrating retail workflows, dynamic VietQR generation, itemized carts, and live hardware fault monitoring.
+
+---
+
+## Platforms
+
+| Platform | Implementation | Verification |
+| :--- | :--- | :--- |
+| Desktop JVM | Compose Desktop `:studio` | Local builds and CI |
+| Android | `:sdk-android` and Jetpack Compose `:sample-pos` | Android JVM builds and CI |
+| iOS | SwiftUI Receipt Viewer in `iosApp/` with shared `:core` | Unit and UI tests on iPhone simulator in CI |
+
+The shared `:core` targets Kotlin/JVM and iOS (arm64 and simulator). Android uses the JVM target.
+
+<img src="docs/ios/receipt-list.png" alt="iOS Receipt Viewer sample list" width="360">
+<img src="docs/ios/rendered-receipt-58mm.png" alt="iOS Receipt Viewer rendered 58 mm receipt" width="360">
+
+See [iosApp/README.md](iosApp/README.md) for the build and installation workflow.
 
 ---
 
@@ -126,9 +144,10 @@ flowchart TB
 
 | Module | Target Platform | Primary Architectural Responsibility |
 | :--- | :--- | :--- |
-| **`:core`** | **Pure Kotlin Multiplatform** (`commonMain`) | Protocol parsing engine. Contains the deterministic octet-by-octet streaming Finite State Machine (`BytecodeFsm`), AST node generation, 1-bit monochrome rasterizer, 1D/2D barcode encoders (Code128, EAN-13, QR Code Model 2), and out-of-band telemetry (`DLE EOT`). Zero GUI, zero network. |
+| **`:core`** | **Kotlin Multiplatform:** JVM, Android (via JVM), iOS (arm64 + simulator) | Protocol parsing engine. Contains the deterministic octet-by-octet streaming Finite State Machine (`BytecodeFsm`), AST node generation, 1-bit monochrome rasterizer, 1D/2D barcode encoders (Code128, EAN-13, QR Code Model 2), and out-of-band telemetry (`DLE EOT`). Zero GUI, zero network. |
 | **`:studio`** | **Compose Desktop** (JVM) | Real-time hardware emulation workbench. Runs a non-blocking Java NIO TCP Server (`9100`), RFC 6455 WebSocket Server (`9101`), jMDNS Zeroconf service broadcaster (`_escpos._tcp.local`), Skiko 2D continuous thermal roll canvas at 60 FPS, and low-latency mechanical audio pipeline (`cutter_mechanical.wav`, `solenoid_kick.wav`). A web build is not implemented. |
 | **`:sdk-android`** | **Android Native** (API 24+) | Zero-dependency, pure Kotlin peripheral driver client. Provides a fluent `ReceiptBuilder` DSL, Coroutine Channel Actor with Mutex locking to eliminate interleaved byte corruption, Java NIO socket transport with automatic reconnection, and Android `NsdManager` mDNS discovery. |
+| **`iosApp/`** | **SwiftUI** (iOS 16+) | Receipt Viewer app that converts ESC/POS fixtures and imported files into a rendered receipt using the shared `:core` engine. |
 | **`:cli-ci`** | **Headless JVM Executable** | Standalone command-line visual regression runner. Consumes raw ESC/POS byte streams from stdin or disk, renders offscreen Skiko surfaces to PNG, and executes SSIM pixel diffs to guard against UI regressions in CI. |
 | **`:sample-pos`** | **Android Mobile / Tablet** (API 24+) | Showcase Coffee Roastery Point-of-Sale app built with Jetpack Compose, showcasing mDNS auto-discovery, itemized cart management, dynamic VietQR generation, and live hardware telemetry monitoring. |
 

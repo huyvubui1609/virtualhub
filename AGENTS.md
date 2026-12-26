@@ -94,10 +94,10 @@ All UI design and implementation across the VirtualHub Studio (Compose Desktop o
 
 | Platform / Subsystem | Primary Role | Technologies & Core Capabilities |
 | :--- | :--- | :--- |
-| **`:core`** | **Protocol Engine** | Pure Kotlin Multiplatform library (`commonMain`, JVM target only). Streaming FSM, AST generation, 1-bit monochrome rasterizer, codepage engine. Zero GUI, zero network. Shared across Studio, Android SDK, and CLI. |
+| **`:core`** | **Protocol Engine** | Kotlin Multiplatform: JVM, Android (via JVM), iOS (arm64 + simulator). Streaming FSM, AST generation, 1-bit monochrome rasterizer, codepage engine. Zero GUI, zero network. Shared across Studio, Android SDK, CLI, and iOS Receipt Viewer. |
 | **`:studio` (Desktop)** | **Hardware Emulator** | Compose Desktop (JVM / Skiko; developed on Windows). Non-blocking Java NIO RAW TCP Socket (:9100), WebSocket (:9101), mDNS broadcaster (`_escpos._tcp.local`), mechanical audio synthesizer, cash drawer simulator. |
-| **`:studio` (Web)** | **Web Peripheral Studio (not implemented)** | No web target exists. Planned: Compose Multiplatform Web (CanvasKit / Wasm) that connects via WebSocket client to local/network printer servers, visual paper roll rendering. |
 | **`:sdk-android`** | **Universal Driver SDK** | Pure Kotlin Android library (Android API 24+). Fluent Builder DSL, Channel-based atomic serialization, Java NIO non-blocking TCP transport, mDNS resolver (`NsdManager`). |
+| **`iosApp/`** | **Receipt Viewer** | SwiftUI app (iOS 16+) built from XcodeGen project metadata. Uses the static `VirtualHubCore` framework and runs unit/UI tests on iPhone simulators in CI. |
 | **`:cli-ci`** | **Headless Regression Runner** | Standalone Headless Kotlin/JVM CLI executable. Consumes ESC/POS byte dumps from stdin/file, renders offscreen Skiko surface to PNG, executes SSIM pixel diff. |
 
 ---
@@ -139,6 +139,10 @@ virtualhub/
 ├── cli-ci/                       # Headless Command-Line Visual Regression Runner (Kotlin/JVM)
 │   ├── src/main/kotlin/          # CLI Entrypoint, Offscreen Skiko Surface & SSIM Diff Engine
 │   └── src/test/resources/fixtures/ # Golden ESC/POS Sample Bytes & Reference Snapshots
+├── iosApp/                       # SwiftUI iOS Receipt Viewer (iOS 16+, XcodeGen)
+│   ├── ReceiptViewer/            # SwiftUI views, models, and bundled ESC/POS fixtures
+│   ├── ReceiptViewerTests/       # iOS unit tests
+│   └── ReceiptViewerUITests/     # iOS UI tests
 ├── gradle/libs.versions.toml     # Centralized Gradle Version Catalog (Kotlin 2.x, Compose Multiplatform)
 ├── build.gradle.kts              # Root Multi-Project Gradle Build Configuration
 ├── settings.gradle.kts           # Monorepo Subproject Declarations
