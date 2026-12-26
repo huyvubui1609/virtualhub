@@ -40,8 +40,13 @@ Engineering software for physical POS peripherals such as thermal receipt printe
 
 The shared `:core` targets Kotlin/JVM and iOS (arm64 and simulator). Android uses the JVM target.
 
-<img src="docs/ios/receipt-list.png" alt="iOS Receipt Viewer sample list" width="360">
-<img src="docs/ios/rendered-receipt-58mm.png" alt="iOS Receipt Viewer rendered 58 mm receipt" width="360">
+<table>
+  <tr>
+    <td align="center"><img src="docs/ios/receipt-list.png" alt="iOS Receipt Viewer sample list" width="260"><br><sub>Sample list</sub></td>
+    <td width="24"></td>
+    <td align="center"><img src="docs/ios/rendered-receipt-58mm.png" alt="iOS Receipt Viewer rendered 58 mm receipt" width="260"><br><sub>Rendered 58 mm receipt</sub></td>
+  </tr>
+</table>
 
 See [iosApp/README.md](iosApp/README.md) for the build and installation workflow.
 
