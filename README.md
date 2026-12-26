@@ -1,4 +1,4 @@
-# VirtualHub 🖨️⚡
+# VirtualHub
 > **Cross-Platform Virtual Hardware Peripheral, POS Protocol Mocking Engine & Universal Driver SDK**
 
 [![CI Gate](https://github.com/huyvubui1609/virtualhub/actions/workflows/ci.yml/badge.svg)](https://github.com/huyvubui1609/virtualhub/actions/workflows/ci.yml)
@@ -7,43 +7,43 @@
 [![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-1.7.0-4285F4.svg?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
 [![Android API](https://img.shields.io/badge/Android-API%2024%2B-34A853.svg?logo=android&logoColor=white)](https://developer.android.com)
 [![Protocol](https://img.shields.io/badge/Protocol-Epson%20ESC%2FPOS%20Standard-informational.svg)](docs/specs/)
-[![Isolation](https://img.shields.io/badge/Isolation-100%25%20Local%20LAN%20%2F%20Zero--Cloud-success.svg)](BRD.md)
+[![Isolation](https://img.shields.io/badge/Isolation-Local%20LAN-success.svg)](BRD.md)
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
 ---
 
-## 📖 Executive Summary & Problem Statement
+## Overview
 
-Engineering software for physical hardware peripherals—such as Point of Sale (POS) terminals, thermal receipt printers, barcode scanners, and cash drawers—is one of the most cost-prohibitive and friction-laden domains in modern software engineering:
+Engineering software for physical POS peripherals such as thermal receipt printers, barcode scanners, and cash drawers can require access to expensive hardware:
 
-1. **Prohibitive Procurement Costs:** Commercial thermal printers (Epson TM-T88, Star Micronics), optical barcode scanners (Honeywell, Zebra), and electronic cash drawers cost between **\$300 and \$2,000 per workstation**. Students, independent developers, and remote engineering teams are routinely blocked from building or testing hardware-integrated applications.
-2. **The Cloud CI/CD Impasse:** Physical hardware cannot be plugged into cloud runners (GitHub Actions, GitLab CI). Consequently, receipt layout formatting, byte-level packet framing, and hardware connection failure states are almost never covered by automated end-to-end regression testing.
+1. **Hardware cost:** Commercial thermal printers, barcode scanners, and cash drawers may be unavailable to developers who need to test hardware-integrated applications.
+2. **Cloud CI/CD:** Physical hardware cannot be connected directly to most cloud runners, so receipt formatting and hardware failure states need a software emulator for automated testing.
 3. **Driver Fragmentation & Interleaved Wire Corruption:** Traditional vendor SDKs are proprietary, closed-source, and leak memory. Furthermore, concurrent asynchronous printing from multiple threads or coroutines frequently causes interleaved byte corruption on the wire.
 
-### The VirtualHub Solution
-**VirtualHub** (`VIRTUALHUB-CORE-V1`) eliminates the requirement for physical hardware across development and testing lifecycles by delivering:
-- **Virtual Peripheral Studio (`:studio`):** A high-fidelity desktop and web emulator (Compose Multiplatform & Skia) featuring a continuous 2D thermal paper roll canvas (58mm/80mm at 203 DPI), non-blocking Java NIO TCP (`:9100`), WebSocket (`:9101`), Zeroconf mDNS discovery, and synchronized mechanical audio playback (paper cutter and cash drawer solenoid).
+### VirtualHub Features
+**VirtualHub** (`VIRTUALHUB-CORE-V1`) provides software peripherals for development and testing:
+- **Virtual Peripheral Studio (`:studio`):** A desktop and web emulator (Compose Multiplatform & Skia) with a 2D thermal paper roll canvas (58mm/80mm at 203 DPI), Java NIO TCP (`:9100`), WebSocket (`:9101`), Zeroconf mDNS discovery, and mechanical audio playback.
 - **Universal Android Driver SDK (`:sdk-android`):** A zero-dependency, pure Kotlin driver library (Android API 24+) with a fluent `ReceiptBuilder` DSL, Channel-based atomic command serialization, non-blocking Java NIO socket transport, and mDNS auto-discovery.
 - **Headless Visual Regression CLI (`:cli-ci`):** A standalone headless command-line runner that decodes raw ESC/POS byte dumps, renders offscreen Skia receipt images, and enforces automated **Structural Similarity Index Measure (SSIM)** pixel gates in cloud CI/CD pipelines.
 - **Sample POS Showcase App (`:sample-pos`):** A Jetpack Compose Android POS application demonstrating retail workflows, dynamic VietQR generation, itemized carts, and live hardware fault monitoring.
 
 ---
 
-## ⚖️ Value Proposition: Traditional Hardware vs. VirtualHub
+## Traditional Hardware and VirtualHub
 
 | Evaluation Metric | Traditional POS Hardware Development | VirtualHub Emulation & Driver Engine |
 | :--- | :--- | :--- |
-| **Capital Expenditure (CapEx)** | \$300 – \$2,000 per developer station | **\$0 (100% Local Software Emulation)** |
-| **Cloud CI/CD Automated Testing** | ❌ Impossible (Requires physical paper & manual inspection) | **✅ Automated SSIM Snapshot Regression Gate (`:cli-ci`)** |
-| **Fault Injection (Paper Out, Cover Open)** | ❌ Manual (physically opening printer lid, paper jams) | **✅ 1-Click UI & Telemetry Fault Simulation (`DLE EOT`)** |
-| **Networking & Connectivity** | Proprietary serial/USB adapters or closed SDKs | **✅ Standard RAW TCP (`:9100`), WebSocket (`:9101`), mDNS** |
-| **Driver Concurrency Safety** | ❌ Prone to interleaved byte corruption across threads | **✅ Coroutine Channel Actor + Mutex Atomic Queue** |
-| **Developer Feedback Loop** | High friction (waste paper rolls, mechanical wear) | **✅ Instant 60 FPS Skia 2D roll + Mechanical Audio** |
-| **Cloud Privacy & Security** | Data often routed through proprietary vendor clouds | **✅ Strict Zero-Cloud & 100% Local Network Isolation** |
+| **Equipment Cost** | Physical printer and peripheral purchases | Software emulation |
+| **Cloud CI/CD Automated Testing** | Requires physical paper and manual inspection | Automated SSIM snapshot regression (`:cli-ci`) |
+| **Fault Injection (Paper Out, Cover Open)** | Physically opening the printer lid or creating jams | UI and telemetry fault simulation (`DLE EOT`) |
+| **Networking & Connectivity** | Proprietary serial/USB adapters or closed SDKs | RAW TCP (`:9100`), WebSocket (`:9101`), mDNS |
+| **Driver Concurrency Safety** | Interleaved bytes are possible across threads | Coroutine Channel Actor + Mutex atomic queue |
+| **Developer Feedback** | Waste from paper rolls and mechanical wear | Skia 2D roll and mechanical audio |
+| **Network Privacy** | Vendor software may use external services | Runs on the local network; no cloud services are used for emulation |
 
 ---
 
-## 🏗️ Architecture & Monorepo Topology
+## Architecture and Monorepo Layout
 
 VirtualHub is designed as a high-cohesion, low-coupling monorepo strictly isolating protocol parsing, UI presentation, network transport, and automated verification:
 
@@ -65,7 +65,7 @@ flowchart TB
         DiscoveryClient -.->|Auto-Resolve IP & Port| NetTransport
     end
 
-    subgraph NetworkBoundary["Local Wire Transport Bus (Zero-Cloud / LAN)"]
+    subgraph NetworkBoundary["Local Wire Transport Bus (LAN)"]
         TCPPort["RAW TCP Socket (Port 9100)"]
         WSPort["WebSocket RFC 6455 (Port 9101)"]
         MDNSBus["mDNS Multicast 224.0.0.251:5353 (_escpos._tcp.local)"]
@@ -134,7 +134,7 @@ flowchart TB
 
 ---
 
-## ⚡ 3-Minute Quickstart Guide
+## Quickstart
 
 Experience full Point-of-Sale hardware emulation on your desktop without configuring external dependencies.
 
@@ -181,9 +181,9 @@ printf '\x1B@\x1Ba\x01\x1BE\x01HELLO VIRTUALHUB!\x1BE\x00\n\x1DVA\x18' | nc 127.
 
 ---
 
-## 📱 Developer Guide: Android Peripheral Driver SDK (`:sdk-android`)
+## Android Peripheral Driver SDK (`:sdk-android`)
 
-The VirtualHub Android SDK delivers a production-grade, thread-safe, coroutine-native driver for thermal receipt printers.
+The VirtualHub Android SDK provides a coroutine-based driver for thermal receipt printers.
 
 ### Gradle Dependency
 Add `:sdk-android` to your Android application module:
@@ -196,7 +196,7 @@ dependencies {
 }
 ```
 
-### Complete POS Production Receipt Example
+### Complete POS Receipt Example
 The following production snippet demonstrates zero-config mDNS discovery, reactive connection management, building a rich Vietnamese coffee shop receipt with VietQR, paper cut, and cash drawer actuation:
 
 ```kotlin
@@ -219,9 +219,9 @@ class PosReceiptController(private val context: Context) {
 
     fun printCheckoutReceipt() = scope.launch {
         // 1. Auto-discover printer on local Wi-Fi via mDNS Zeroconf
-        println("🔍 Scanning for local ESC/POS printers...")
+        println("Scanning for local ESC/POS printers...")
         val printerInfo = discoveryManager.discoverPrinters().first()
-        println("✅ Discovered: ${printerInfo.serviceName} at ${printerInfo.host}:${printerInfo.port}")
+        println("Discovered: ${printerInfo.serviceName} at ${printerInfo.host}:${printerInfo.port}")
 
         // 2. Establish high-performance TCP connection (Port 9100)
         val printer = VirtualHubPrinter.tcp(
@@ -237,7 +237,7 @@ class PosReceiptController(private val context: Context) {
         // 3. Monitor real-time telemetry (Out-of-band DLE EOT)
         val hardwareStatus = printer.queryStatus(StatusQueryType.PRINTER_STATUS)
         if (hardwareStatus.isOffline || hardwareStatus.coverOpen) {
-            System.err.println("❌ Cannot print: Printer is offline or cover is open!")
+            System.err.println("Cannot print: Printer is offline or cover is open!")
             printer.close()
             return@launch
         }
@@ -299,8 +299,8 @@ class PosReceiptController(private val context: Context) {
         }
 
         when (result) {
-            is PrintResult.Success -> println("🎉 Receipt printed successfully (${result.bytesSent} bytes transmitted)!")
-            is PrintResult.Failure -> System.err.println("❌ Print failed: ${result.error.message}")
+            is PrintResult.Success -> println("Receipt printed successfully (${result.bytesSent} bytes transmitted)!")
+            is PrintResult.Failure -> System.err.println("Print failed: ${result.error.message}")
         }
 
         printer.close()
@@ -310,9 +310,9 @@ class PosReceiptController(private val context: Context) {
 
 ---
 
-## 🤖 Headless CI & Visual Regression Guide (`:cli-ci`)
+## Headless CI and Visual Regression (`:cli-ci`)
 
-`virtualhub-cli` enables 100% deterministic visual regression testing of receipt printing in headless CI environments (Linux `$DISPLAY` unset or Windows Server).
+`virtualhub-cli` supports visual regression testing of receipt printing in headless CI environments (Linux `$DISPLAY` unset or Windows Server).
 
 ### CLI Command Reference
 
@@ -348,7 +348,7 @@ virtualhub-cli test \
 
 ---
 
-### 📦 GitHub Actions CI Workflow Template
+### GitHub Actions CI Workflow Template
 
 External POS, kiosk, and logistics teams can embed `virtualhub-cli` into their pull request workflows to prevent receipt layout breakages from reaching production:
 
@@ -396,21 +396,21 @@ jobs:
           CLI="./cli-ci/build/install/virtualhub-cli/bin/virtualhub-cli"
           chmod +x "$CLI"
 
-          echo "🚀 Testing Coffee POS 58mm Receipt..."
+          echo "Testing Coffee POS 58mm Receipt..."
           $CLI test \
             --input "cli-ci/src/test/resources/fixtures/sample_receipt_58mm.bin" \
             --golden "cli-ci/src/test/resources/fixtures/sample_receipt_58mm_golden.png" \
             --threshold 0.95 \
             --output-dir "$REPORT_DIR/receipt_58mm"
 
-          echo "🚀 Testing VietQR 80mm Receipt..."
+          echo "Testing VietQR 80mm Receipt..."
           $CLI test \
             --input "cli-ci/src/test/resources/fixtures/sample_qrcode_80mm.bin" \
             --golden "cli-ci/src/test/resources/fixtures/sample_qrcode_80mm_golden.png" \
             --threshold 0.95 \
             --output-dir "$REPORT_DIR/qrcode_80mm"
 
-          echo "✅ All POS layout snapshots verified with SSIM >= 0.95!"
+          echo "POS layout snapshots checked with SSIM >= 0.95!"
 
       - name: Upload Visual Diff Artifacts on Failure
         if: failure()
@@ -423,42 +423,42 @@ jobs:
 
 ---
 
-## 📋 ESC/POS Command Support Matrix
+## ESC/POS Command Support Matrix
 
 VirtualHub's streaming Finite State Machine (`:core`) strictly implements standard ESC/POS opcodes with Little-Endian multi-byte length evaluation ($L = pL + pH \times 256$):
 
 | Opcode (Hex) | ASCII / Command | Description & Parameters | Core AST Node | Studio / Skia Support |
 | :--- | :--- | :--- | :--- | :---: |
-| `0x1B 0x40` | `ESC @` | Initialize printer; reset registers and buffer context | `ResetPrinterNode` | ✅ Verified |
-| `0x0A` | `LF` | Line feed; prints buffer and feeds paper 1 line | `LineFeedNode(1)` | ✅ Verified |
-| `0x0D` | `CR` | Carriage return; flushes text buffer | *(Internal Flush)* | ✅ Verified |
-| `0x09` | `HT` | Horizontal tab | `HorizontalTabNode` | ✅ Verified |
-| `0x1B 0x64 n` | `ESC d n` | Print and feed $n$ lines ($1 \le n \le 255$) | `LineFeedNode(n)` | ✅ Verified |
-| `0x1B 0x4A n` | `ESC J n` | Print and feed paper by $n$ dots ($0 \le n \le 255$) | `LineFeedNode(1)` | ✅ Verified |
-| `0x1B 0x61 n` | `ESC a n` | Alignment: `0`=Left, `1`=Center, `2`=Right | `AlignmentNode` | ✅ Verified |
-| `0x1B 0x45 n` | `ESC E n` | Bold mode: `0`=Off, `1`=On | `TextStyle(bold)` | ✅ Verified |
-| `0x1B 0x2D n` | `ESC - n` | Underline: `0`=None, `1`=Single-dot, `2`=Double-dot | `TextStyle(underline)` | ✅ Verified |
-| `0x1B 0x4D n` | `ESC M n` | Select character font: `0`=Font A, `1`=Font B, `2`=Font C | `TextStyle(font)` | ✅ Verified |
-| `0x1D 0x21 n` | `GS ! n` | Character size: Width ($1\times..8\times$), Height ($1\times..8\times$) | `TextStyle(size)` | ✅ Verified |
-| `0x1D 0x42 n` | `GS B n` | Invert black/white reverse printing mode: `0`=Off, `1`=On | `TextStyle(invert)` | ✅ Verified |
-| `0x1B 0x32` | `ESC 2` | Select default line spacing ($30\text{ dots} \approx 1/6\text{ inch}$) | `LineSpacingNode(30)` | ✅ Verified |
-| `0x1B 0x33 n` | `ESC 3 n` | Set custom line spacing to $n$ vertical dots | `LineSpacingNode(n)` | ✅ Verified |
-| `0x1B 0x74 n` | `ESC t n` | Select codepage (PC437, WPC1252, Windows-1258, TCVN-3) | `TextStyle(codepage)` | ✅ Verified |
-| `0x1D 0x68 n` | `GS h n` | Set 1D barcode height in dots ($1 \le n \le 255$) | `Barcode1DNode` | ✅ Verified |
-| `0x1D 0x77 n` | `GS w n` | Set 1D barcode module width ($1 \le n \le 6$) | `Barcode1DNode` | ✅ Verified |
-| `0x1D 0x48 n` | `GS H n` | Set HRI text position: `0`=None, `1`=Above, `2`=Below, `3`=Both | `Barcode1DNode` | ✅ Verified |
-| `0x1D 0x6B m ...` | `GS k` | 1D Barcode (UPC-A, UPC-E, EAN13, EAN8, Code39, Code128) | `Barcode1DNode` | ✅ Verified |
-| `0x1D 0x28 0x6B ...`| `GS ( k` | 2D QR Code Model 2 (Fn 165, 167, 169, 180, 181; ECC L/M/Q/H) | `QrCodeNode` | ✅ Verified |
-| `0x1D 0x76 0x30 ...`| `GS v 0` | 1-bit packed monochrome raster image ($xL, xH, yL, yH$) | `RasterImageNode` | ✅ Verified |
-| `0x1D 0x56 m [n]` | `GS V` | Paper cut: Full cut, partial cut, feed $n$ dots then cut | `CutPaperNode` | ✅ Audio + Visual |
-| `0x1B 0x70 m t1 t2` | `ESC p` | Cash drawer solenoid pulse: Pin 2/5, On=$t1\times 2$ms, Off=$t2\times 2$ms | `DrawerPulseNode` | ✅ Audio + Solenoid |
-| `0x10 0x04 n` | `DLE EOT n` | Real-time status transmission out-of-band ($< 2\text{ms}$) | `StatusTelemetry` | ✅ Verified |
+| `0x1B 0x40` | `ESC @` | Initialize printer; reset registers and buffer context | `ResetPrinterNode` | Supported |
+| `0x0A` | `LF` | Line feed; prints buffer and feeds paper 1 line | `LineFeedNode(1)` | Supported |
+| `0x0D` | `CR` | Carriage return; flushes text buffer | *(Internal Flush)* | Supported |
+| `0x09` | `HT` | Horizontal tab | `HorizontalTabNode` | Supported |
+| `0x1B 0x64 n` | `ESC d n` | Print and feed $n$ lines ($1 \le n \le 255$) | `LineFeedNode(n)` | Supported |
+| `0x1B 0x4A n` | `ESC J n` | Print and feed paper by $n$ dots ($0 \le n \le 255$) | `LineFeedNode(1)` | Supported |
+| `0x1B 0x61 n` | `ESC a n` | Alignment: `0`=Left, `1`=Center, `2`=Right | `AlignmentNode` | Supported |
+| `0x1B 0x45 n` | `ESC E n` | Bold mode: `0`=Off, `1`=On | `TextStyle(bold)` | Supported |
+| `0x1B 0x2D n` | `ESC - n` | Underline: `0`=None, `1`=Single-dot, `2`=Double-dot | `TextStyle(underline)` | Supported |
+| `0x1B 0x4D n` | `ESC M n` | Select character font: `0`=Font A, `1`=Font B, `2`=Font C | `TextStyle(font)` | Supported |
+| `0x1D 0x21 n` | `GS ! n` | Character size: Width ($1\times..8\times$), Height ($1\times..8\times$) | `TextStyle(size)` | Supported |
+| `0x1D 0x42 n` | `GS B n` | Invert black/white reverse printing mode: `0`=Off, `1`=On | `TextStyle(invert)` | Supported |
+| `0x1B 0x32` | `ESC 2` | Select default line spacing ($30\text{ dots} \approx 1/6\text{ inch}$) | `LineSpacingNode(30)` | Supported |
+| `0x1B 0x33 n` | `ESC 3 n` | Set custom line spacing to $n$ vertical dots | `LineSpacingNode(n)` | Supported |
+| `0x1B 0x74 n` | `ESC t n` | Select codepage (PC437, WPC1252, Windows-1258, TCVN-3) | `TextStyle(codepage)` | Supported |
+| `0x1D 0x68 n` | `GS h n` | Set 1D barcode height in dots ($1 \le n \le 255$) | `Barcode1DNode` | Supported |
+| `0x1D 0x77 n` | `GS w n` | Set 1D barcode module width ($1 \le n \le 6$) | `Barcode1DNode` | Supported |
+| `0x1D 0x48 n` | `GS H n` | Set HRI text position: `0`=None, `1`=Above, `2`=Below, `3`=Both | `Barcode1DNode` | Supported |
+| `0x1D 0x6B m ...` | `GS k` | 1D Barcode (UPC-A, UPC-E, EAN13, EAN8, Code39, Code128) | `Barcode1DNode` | Supported |
+| `0x1D 0x28 0x6B ...`| `GS ( k` | 2D QR Code Model 2 (Fn 165, 167, 169, 180, 181; ECC L/M/Q/H) | `QrCodeNode` | Supported |
+| `0x1D 0x76 0x30 ...`| `GS v 0` | 1-bit packed monochrome raster image ($xL, xH, yL, yH$) | `RasterImageNode` | Supported |
+| `0x1D 0x56 m [n]` | `GS V` | Paper cut: Full cut, partial cut, feed $n$ dots then cut | `CutPaperNode` | Audio and visual |
+| `0x1B 0x70 m t1 t2` | `ESC p` | Cash drawer solenoid pulse: Pin 2/5, On=$t1\times 2$ms, Off=$t2\times 2$ms | `DrawerPulseNode` | Audio and solenoid |
+| `0x10 0x04 n` | `DLE EOT n` | Real-time status transmission out-of-band ($< 2\text{ms}$) | `StatusTelemetry` | Supported |
 
 ---
 
-## 🛠️ Contributing, Local Testing & Verification
+## Contributing and Local Testing
 
-We welcome contributions from POS engineers, mobile architects, and QA specialists worldwide.
+Contributions from POS, Android, and QA developers are welcome.
 
 ### Monorepo Build & Test Verification
 Before submitting code, ensure that all test suites and static analysis gates pass with zero warnings and zero errors:
@@ -491,13 +491,12 @@ VirtualHub releases follow strict [SemVer 2.0.0](https://semver.org/):
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the **PolyForm Noncommercial License 1.0.0** — see the [LICENSE](LICENSE) file for details. Commercial licensing inquiries can be directed to the repository maintainers.
 
 ---
 
 <p align="center">
-  <b>Built by POS & Mobile Engineers.</b><br>
-  <sub>Zero-Cloud · 100% Local Isolation · Skia 2D Accelerated · Deterministic CI Verification</sub>
+  <sub>Local LAN emulation · Skia 2D rendering · Automated visual verification</sub>
 </p>
