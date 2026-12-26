@@ -159,3 +159,132 @@ jobs:
       - name: Print iOS Simulator Test Summary
         if: always()
         run: cat core/build/test-results/iosSimulatorArm64Test/TEST-*.xml 2>/dev/null || echo "No iOS test results found"
+
+  ios-app:
+    name: Build & Test iOS Receipt Viewer
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+
+      - name: Build VirtualHubCore iOS static frameworks
+        run: ./gradlew :core:linkReleaseFrameworkIosSimulatorArm64 :core:linkReleaseFrameworkIosArm64 --stacktrace
+
+      - name: Generate Xcode project with XcodeGen
+        run: |
+          brew install xcodegen
+          cd iosApp
+          xcodegen generate
+
+      - name: Boot iPhone simulator and run XCTest + XCUITest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios/screenshots
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for rt in sorted(d.keys(), reverse=True) if 'iOS' in rt for x in d[rt] if 'iPhone' in x['name']))")
+          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
+          echo "Using simulator UDID: $SIM_UDID"
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcodebuild test \
+            -project iosApp/ReceiptViewer.xcodeproj \
+            -scheme ReceiptViewer \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/ios/DerivedData \
+            -resultBundlePath build/ios/TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" 2>&1 | tee build/ios/xcodebuild-test.log
+
+      - name: Capture simulator screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios/screenshots
+          APP_PATH=$(find build/ios/DerivedData -name "ReceiptViewer.app" -path "*iphonesimulator*" | head -n 1)
+          echo "Installing app from: $APP_PATH"
+          xcrun simctl install "$SIM_UDID" "$APP_PATH"
+          BUNDLE_ID="io.github.huyvubui1609.virtualhub.receiptviewer"
+
+          xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
+          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID"
+          sleep 3
+          xcrun simctl io "$SIM_UDID" screenshot build/ios/screenshots/receipt-list.png
+
+          xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
+          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" --sample sample_receipt_58mm
+          sleep 3
+          xcrun simctl io "$SIM_UDID" screenshot build/ios/screenshots/rendered-receipt-58mm.png
+
+          xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
+          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" --sample sample_qrcode_80mm
+          sleep 3
+          xcrun simctl io "$SIM_UDID" screenshot build/ios/screenshots/rendered-receipt-qr.png
+
+          ls -lh build/ios/screenshots/
+
+      - name: Build unsigned iphoneos arm64 archive and package IPAs
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project iosApp/ReceiptViewer.xcodeproj \
+            -scheme ReceiptViewer \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -sdk iphoneos \
+            -archivePath build/ios/ReceiptViewer.xcarchive \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" 2>&1 | tee build/ios/xcodebuild-archive.log
+
+          ARCHIVE_APP="build/ios/ReceiptViewer.xcarchive/Products/Applications/ReceiptViewer.app"
+          file "$ARCHIVE_APP/ReceiptViewer"
+
+          mkdir -p build/ios/unsigned/Payload build/ios/adhoc/Payload
+          cp -R "$ARCHIVE_APP" build/ios/unsigned/Payload/
+          (cd build/ios/unsigned && zip -qr ../ReceiptViewer-unsigned.ipa Payload)
+
+          cp -R "$ARCHIVE_APP" build/ios/adhoc/Payload/
+          codesign --force --deep --sign - build/ios/adhoc/Payload/ReceiptViewer.app
+          codesign --verify --verbose=2 build/ios/adhoc/Payload/ReceiptViewer.app
+          (cd build/ios/adhoc && zip -qr ../ReceiptViewer-adhoc.ipa Payload)
+
+          ls -lh build/ios/*.ipa
+
+      - name: Print XCTest summary
+        if: always()
+        shell: bash
+        run: |
+          grep -E "(Test Suite|Test Case|Executed [0-9]+ tests|\*\* TEST)" build/ios/xcodebuild-test.log || echo "No XCTest log found"
+
+      - name: Upload simulator screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: build/ios/screenshots/*.png
+          retention-days: 14
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReceiptViewer-unsigned.ipa
+          path: build/ios/ReceiptViewer-unsigned.ipa
+          retention-days: 14
+
+      - name: Upload ad-hoc signed IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReceiptViewer-adhoc.ipa
+          path: build/ios/ReceiptViewer-adhoc.ipa
+          retention-days: 14
