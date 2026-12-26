@@ -1,0 +1,84 @@
+name: ReceiptViewer
+options:
+  bundleIdPrefix: io.github.huyvubui1609.virtualhub
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+
+targets:
+  ReceiptViewer:
+    type: application
+    platform: iOS
+    sources:
+      - path: ReceiptViewer
+        excludes:
+          - "Resources/**"
+      - path: ReceiptViewer/Resources
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.huyvubui1609.virtualhub.receiptviewer
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Receipt Viewer
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]: "$(SRCROOT)/../core/build/bin/iosArm64/releaseFramework"
+        FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]: "$(SRCROOT)/../core/build/bin/iosSimulatorArm64/releaseFramework"
+        OTHER_LDFLAGS:
+          - "-framework"
+          - "VirtualHubCore"
+
+  ReceiptViewerTests:
+    type: bundle.unit-testing
+    platform: iOS
+    sources:
+      - path: ReceiptViewerTests
+    dependencies:
+      - target: ReceiptViewer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.huyvubui1609.virtualhub.receiptviewer.tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ReceiptViewer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ReceiptViewer"
+
+  ReceiptViewerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ReceiptViewerUITests
+    dependencies:
+      - target: ReceiptViewer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.huyvubui1609.virtualhub.receiptviewer.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  ReceiptViewer:
+    build:
+      targets:
+        ReceiptViewer: all
+        ReceiptViewerTests: [test]
+        ReceiptViewerUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ReceiptViewerTests
+        - ReceiptViewerUITests
+    archive:
+      config: Release
