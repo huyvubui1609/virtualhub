@@ -36,7 +36,7 @@ Engineering software for physical POS peripherals such as thermal receipt printe
 | :--- | :--- | :--- |
 | Desktop JVM | Compose Desktop `:studio` | Local builds and CI |
 | Android | `:sdk-android` and Jetpack Compose `:sample-pos` | Android JVM builds and CI |
-| iOS | SwiftUI Receipt Viewer in `iosApp/` with shared `:core` | Unit and UI tests on iPhone simulator in CI |
+| iOS | SwiftUI Receipt Viewer in `iosApp/` with shared `:core` | Unit and UI tests on iPhone simulator in CI; launch and receipt rendering checked manually on a real iPhone via BrowserStack App Live (build `03dbdd1`) |
 
 The shared `:core` targets Kotlin/JVM and iOS (arm64 and simulator). Android uses the JVM target.
 

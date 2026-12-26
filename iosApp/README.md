@@ -28,7 +28,7 @@ curl -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
   -F file=@ReceiptViewer-adhoc.ipa
 ```
 
-Then select an iPhone in App Live. Real-device launch has not been confirmed locally; the repository owner will complete that check manually.
+Then select an iPhone in App Live. The CI IPA from build `03dbdd1` was checked manually this way: it launched on a real iPhone in App Live and rendered a sample receipt.
 
 ### Sideloadly
 
