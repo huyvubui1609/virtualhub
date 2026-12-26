@@ -18,6 +18,10 @@ class BytecodeFsm(
     var onNode: ((PrintNode) -> Unit)? = null,
     var onTelemetry: ((StatusQueryType, Byte) -> Unit)? = null
 ) {
+    companion object {
+        const val MAX_RASTER_PAYLOAD_BYTES: Long = 1_048_576L
+    }
+
     // Internal FSM States
     private enum class State {
         GROUND,
@@ -339,7 +343,14 @@ class BytecodeFsm(
                 rasterYH = u
                 rasterWidthBytes = (rasterXL and 0xFF) or ((rasterXH and 0xFF) shl 8)
                 rasterHeightDots = (rasterYL and 0xFF) or ((rasterYH and 0xFF) shl 8)
-                rasterPayloadExpected = rasterWidthBytes * rasterHeightDots
+                val expectedLong = rasterWidthBytes.toLong() * rasterHeightDots.toLong()
+                if (expectedLong > MAX_RASTER_PAYLOAD_BYTES) {
+                    state = State.GROUND
+                    throw IllegalArgumentException(
+                        "Raster payload size $expectedLong bytes exceeds limit of $MAX_RASTER_PAYLOAD_BYTES bytes"
+                    )
+                }
+                rasterPayloadExpected = expectedLong.toInt()
                 rasterPayloadIndex = 0
 
                 if (rasterPayloadExpected > 0) {
