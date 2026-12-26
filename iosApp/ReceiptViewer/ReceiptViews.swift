@@ -23,13 +23,13 @@ struct ReceiptSelection: Identifiable, Hashable {
 
 struct ReceiptListView: View {
     private let samples: [SampleReceipt] = SampleReceipt.availableSamples()
-    @State private var selectedReceipt: ReceiptSelection?
+    @State private var path: [ReceiptSelection] = []
     @State private var showFileImporter = false
     @State private var importError: String?
     @State private var didApplyLaunchSample = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if samples.isEmpty {
                     emptyStateView
@@ -50,7 +50,7 @@ struct ReceiptListView: View {
                     .accessibilityIdentifier("openFileButton")
                 }
             }
-            .navigationDestination(item: $selectedReceipt) { selection in
+            .navigationDestination(for: ReceiptSelection.self) { selection in
                 ReceiptDetailView(selection: selection)
             }
             .fileImporter(
@@ -148,18 +148,22 @@ struct ReceiptListView: View {
     private func openSample(_ sample: SampleReceipt) {
         switch sample.loadData() {
         case .success(let data):
-            selectedReceipt = ReceiptSelection(
-                title: sample.title,
-                widthDots: sample.widthDots,
-                data: data,
-                loadError: nil
+            path.append(
+                ReceiptSelection(
+                    title: sample.title,
+                    widthDots: sample.widthDots,
+                    data: data,
+                    loadError: nil
+                )
             )
         case .failure(let error):
-            selectedReceipt = ReceiptSelection(
-                title: sample.title,
-                widthDots: sample.widthDots,
-                data: nil,
-                loadError: error.localizedDescription
+            path.append(
+                ReceiptSelection(
+                    title: sample.title,
+                    widthDots: sample.widthDots,
+                    data: nil,
+                    loadError: error.localizedDescription
+                )
             )
         }
     }
@@ -178,11 +182,13 @@ struct ReceiptListView: View {
                 let data = try Data(contentsOf: url)
                 let name = url.deletingPathExtension().lastPathComponent
                 let widthDots = name.contains("58mm") ? 384 : ReceiptRendererBridge.defaultWidthDots
-                selectedReceipt = ReceiptSelection(
-                    title: url.lastPathComponent,
-                    widthDots: widthDots,
-                    data: data,
-                    loadError: nil
+                path.append(
+                    ReceiptSelection(
+                        title: url.lastPathComponent,
+                        widthDots: widthDots,
+                        data: data,
+                        loadError: nil
+                    )
                 )
             } catch {
                 importError = error.localizedDescription

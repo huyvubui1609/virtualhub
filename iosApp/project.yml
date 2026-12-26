@@ -41,7 +41,7 @@ targets:
           - "VirtualHubCore"
 
   ReceiptViewerTests:
-    type: bundle.unit-testing
+    type: bundle.unit-test
     platform: iOS
     sources:
       - path: ReceiptViewerTests
