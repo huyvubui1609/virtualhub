@@ -8,8 +8,8 @@
 ### Document Control & Metadata
 - **Project Identifier:** `VIRTUALHUB-CORE-V1`
 - **Document Version:** 1.0.0
-- **Classification:** Public Open-Source Architectural Blueprint & System Specification
-- **Target Audience:** Open-Source Community, Point-of-Sale (POS) Engineers, IoT & Logistics Developers, Mobile Hardware Interop Architects, Automated QA Engineers
+- **Classification:** Public Source-Available Architectural Blueprint & System Specification
+- **Target Audience:** Point-of-Sale (POS) Engineers, IoT & Logistics Developers, Mobile Hardware Interop Architects, Automated QA Engineers
 - **Scope:** Virtual Peripheral Server (Windows Desktop & Web), Universal Driver SDK (Android & Desktop), Automated CI Visual Regression Runner
 
 ---
@@ -19,12 +19,12 @@
 ### 1.1 The Industry & Community Problem
 Engineering applications that interface with physical hardware peripherals (Point of Sale, retail kiosks, logistics warehouses, smart health devices) represents one of the most cost-prohibitive and friction-laden domains in modern software development:
 
-1. **Prohibitive Hardware Procurement Costs:** Physical thermal receipt printers (Epson, Star Micronics), dedicated 2D barcode scanners (Zebra, Honeywell), EMV payment terminals, and electronic scales cost between \$300 and \$2,000 per developer station. Students, independent open-source developers, and remote engineering teams are routinely blocked from learning or building hardware-integrated applications.
+1. **Prohibitive Hardware Procurement Costs:** Physical thermal receipt printers (Epson, Star Micronics), dedicated 2D barcode scanners (Zebra, Honeywell), EMV payment terminals, and electronic scales cost between \$300 and \$2,000 per developer station. Students, independent developers, and remote engineering teams are routinely blocked from learning or building hardware-integrated applications.
 2. **Broken CI/CD & Automated Testing Pipelines:** Physical peripherals cannot be attached to cloud-hosted CI runners (GitHub Actions, GitLab CI). Consequently, print layout formatting, byte-level packet framing, and hardware connection failure states are almost never covered by automated end-to-end regression tests.
 3. **Driver Fragmentation & Proprietary Vendor Lock-In:** Hardware manufacturers provide closed-source, platform-specific SDKs with erratic connection lifecycles, memory leaks, and inconsistent error semantics across Android, Windows, and Web.
 
 ### 1.2 The VirtualHub Vision
-**VirtualHub** is an open-source, cross-platform Virtual Hardware Peripheral & POS Protocol Mocking Harness. It eliminates the need for physical hardware during development and testing by delivering:
+**VirtualHub** is a source-available, cross-platform Virtual Hardware Peripheral & POS Protocol Mocking Harness. It eliminates the need for physical hardware during development and testing by delivering:
 - A high-fidelity **Virtual Peripheral Studio** (Windows Desktop & Web) that acts as a real-time hardware emulator, receiving raw bytecode over standard network ports and visualizing thermal receipt rendering, paper cuts, barcode emissions, and cash drawer solenoid kicks.
 - A standardized, production-grade **Peripheral Driver SDK** (Android Native Kotlin & Cross-Platform) providing deterministic connection lifecycle management, automated reconnection, and byte buffer serialization.
 - A headless **Automated Visual Regression CLI** for continuous integration environments, converting raw ESC/POS byte streams into pixel-perfect PNG receipts for snapshot testing.
@@ -77,7 +77,7 @@ flowchart LR
 
 ## 2. Target Beneficiaries & Value Proposition
 
-- **For Open-Source Developers & Students:** Zero-cost access to an interactive hardware lab. Anyone with an Android phone and a Windows computer or web browser can learn binary protocol parsing, socket programming, and hardware-attached software architecture without buying expensive peripherals.
+- **For Developers & Students:** Access to an interactive hardware lab. Anyone with an Android phone and a Windows computer or web browser can learn binary protocol parsing, socket programming, and hardware-attached software architecture without buying expensive peripherals.
 - **For Enterprise POS & Retail Teams:** Fast-tracks developer onboarding and enables 100% automated CI test coverage for receipt layout rendering, multi-language font codepages, and connection fault handling.
 - **For Field QA & Automation Engineers:** Empirically verify boundary conditions (paper out, print head overheating, connection drop mid-receipt, corrupted byte packets) at the click of a button.
 

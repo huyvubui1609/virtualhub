@@ -7,7 +7,7 @@
 
 ## 1. Project Vision & Core Commandments
 
-**VirtualHub** (`VIRTUALHUB-CORE-V1`) is an open-source, cross-platform **Virtual Hardware Peripheral, POS Protocol Mocking Engine & Universal Driver SDK**. It democratizes Point-of-Sale (POS) and edge hardware development by eliminating the requirement for expensive physical thermal printers, cash drawers, and barcode scanners.
+**VirtualHub** (`VIRTUALHUB-CORE-V1`) is a source-available, cross-platform **Virtual Hardware Peripheral, POS Protocol Mocking Engine & Universal Driver SDK**. It reduces the need for physical thermal printers, cash drawers, and barcode scanners during POS development and testing.
 
 ### ⚠️ Strict Architectural Commandments:
 

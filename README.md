@@ -1,5 +1,5 @@
 # VirtualHub 🖨️⚡
-> **Open-Source, Cross-Platform Virtual Hardware Peripheral, POS Protocol Mocking Engine & Universal Driver SDK**
+> **Cross-Platform Virtual Hardware Peripheral, POS Protocol Mocking Engine & Universal Driver SDK**
 
 [![CI Gate](https://github.com/huyvubui1609/virtualhub/actions/workflows/ci.yml/badge.svg)](https://github.com/huyvubui1609/virtualhub/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/badge/Release-v0.5.0-blue.svg?logo=github)](https://github.com/huyvubui1609/virtualhub/releases)
@@ -25,7 +25,7 @@ Engineering software for physical hardware peripherals—such as Point of Sale (
 - **Virtual Peripheral Studio (`:studio`):** A high-fidelity desktop and web emulator (Compose Multiplatform & Skia) featuring a continuous 2D thermal paper roll canvas (58mm/80mm at 203 DPI), non-blocking Java NIO TCP (`:9100`), WebSocket (`:9101`), Zeroconf mDNS discovery, and synchronized mechanical audio playback (paper cutter and cash drawer solenoid).
 - **Universal Android Driver SDK (`:sdk-android`):** A zero-dependency, pure Kotlin driver library (Android API 24+) with a fluent `ReceiptBuilder` DSL, Channel-based atomic command serialization, non-blocking Java NIO socket transport, and mDNS auto-discovery.
 - **Headless Visual Regression CLI (`:cli-ci`):** A standalone headless command-line runner that decodes raw ESC/POS byte dumps, renders offscreen Skia receipt images, and enforces automated **Structural Similarity Index Measure (SSIM)** pixel gates in cloud CI/CD pipelines.
-- **Sample POS Showcase App (`:sample-pos`):** A production-grade Jetpack Compose Android POS application demonstrating real-world retail workflows, dynamic VietQR generation, itemized carts, and live hardware fault monitoring.
+- **Sample POS Showcase App (`:sample-pos`):** A Jetpack Compose Android POS application demonstrating retail workflows, dynamic VietQR generation, itemized carts, and live hardware fault monitoring.
 
 ---
 
@@ -498,6 +498,6 @@ This project is licensed under the **PolyForm Noncommercial License 1.0.0** — 
 ---
 
 <p align="center">
-  <b>Built with ❤️ by POS & Mobile Engineers for the Global Open-Source Community.</b><br>
+  <b>Built by POS & Mobile Engineers.</b><br>
   <sub>Zero-Cloud · 100% Local Isolation · Skia 2D Accelerated · Deterministic CI Verification</sub>
 </p>
