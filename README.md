@@ -45,6 +45,14 @@ The shared `:core` targets Kotlin/JVM and iOS (arm64 and simulator). Android use
 
 See [iosApp/README.md](iosApp/README.md) for the build and installation workflow.
 
+### Rendered Receipts
+
+The `:cli-ci` renderer produced these images from the sample ESC/POS byte dumps. CI uses them as golden references for the SSIM check.
+
+| 58 mm text receipt | 80 mm Code128 barcode | 80 mm VietQR (QR Model 2) |
+| :---: | :---: | :---: |
+| <img src="cli-ci/src/test/resources/fixtures/sample_receipt_58mm_golden.png" alt="Rendered 58 mm cafe receipt" width="240"> | <img src="cli-ci/src/test/resources/fixtures/sample_barcode_80mm_golden.png" alt="Rendered 80 mm supermarket receipt with Code128 barcode" width="280"> | <img src="cli-ci/src/test/resources/fixtures/sample_qrcode_80mm_golden.png" alt="Rendered 80 mm VietQR payment slip with QR code" width="280"> |
+
 ---
 
 ## Traditional Hardware and VirtualHub
