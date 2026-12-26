@@ -18,7 +18,7 @@
 ## 1. Architectural Blueprint & Monorepo Topology
 
 ### 1.1 Monorepo Module Layout
-VirtualHub is structured as a high-cohesion, low-coupling monorepo designed to run across mobile edge devices (Android), desktop workstations (Windows), modern web browsers (WebAssembly), and automated cloud runners (GitHub Actions CI):
+VirtualHub is structured as a high-cohesion, low-coupling monorepo designed to run across mobile edge devices (Android), desktop workstations (Windows), and automated cloud runners (GitHub Actions CI). A web browser build (WebAssembly) is planned but not implemented:
 
 ```
 virtualhub/
@@ -32,7 +32,7 @@ virtualhub/
 │   │       ├── codepage/         # Character Code Page Mappings (PC437, WPC1252, TCVN-3)
 │   │       └── telemetry/        # Bi-directional Real-time Status (DLE EOT, ASB)
 │   └── src/commonTest/kotlin/    # Cross-platform Protocol Unit Tests
-├── studio/                       # Virtual Peripheral Studio (Compose Multiplatform Desktop & Web)
+├── studio/                       # Virtual Peripheral Studio (Compose Desktop, JVM)
 │   ├── src/jvmMain/kotlin/
 │   │   └── com/virtualhub/studio/
 │   │       ├── canvas/           # Skiko/Skia 2D Continuous Thermal Roll Painter & Shaders
@@ -40,7 +40,7 @@ virtualhub/
 │   │       ├── server/           # Java NIO Non-blocking TCP Server (Port 9100) & WebSocket (RFC 6455)
 │   │       ├── mdns/             # Zeroconf mDNS Service Broadcaster (jMDNS) (_escpos._tcp.local)
 │   │       ├── drawer/           # Cash Drawer Solenoid & Sensor Simulation Controller
-│   │       └── ui/               # Compose Multiplatform Studio Dashboard (Dark Obsidian Workbench)
+│   │       └── ui/               # Compose Desktop Studio Dashboard (Dark Obsidian Workbench)
 │   └── src/jvmMain/resources/audio/ # PCM WAV Audio Samples (cutter_cut.wav, solenoid_kick.wav)
 ├── sdk-android/                  # Pure Kotlin Android Peripheral Driver SDK
 │   ├── src/main/kotlin/
@@ -325,7 +325,7 @@ To allow Android devices on the local Wi-Fi subnet to instantly locate the Virtu
   | `usb_mdl` | `VH-80` | Model number |
   | `paper_width`| `80mm` | Configured active paper roll width (`58mm` or `80mm`) |
   | `dpi` | `203` | Thermal print head resolution |
-  | `adminurl` | `http://<IP>:9101` | Studio Web UI link |
+  | `adminurl` | `http://<IP>:9101` | Reserved administration URL; no web UI is implemented |
 
 ### 2.5 Bi-directional Real-Time Hardware Telemetry (`DLE EOT`)
 
@@ -457,7 +457,7 @@ graph TD
     ```
   - High-performance bitmap unpacking algorithms with zero runtime heap allocations per scanline.
 
-### 3.2 `:studio` Desktop & Web Peripheral Studio
+### 3.2 `:studio` Desktop Peripheral Studio (Web Planned, Not Implemented)
 - **2D Skia Canvas Thermal Paper Simulation:**
   - Emulates an infinite continuous thermal paper roll.
   - Visual paper dimensions:
@@ -852,7 +852,7 @@ The project is structured into **4 sequential, highly focused development phases
   - **Outputs:** Clean byte stream pipe to `:core` FSM.
   - **DoD:** Sustains $10\text{ MB/s}$ throughput without memory leaks or buffer overrun.
 - [ ] **2.2 RFC 6455 WebSocket Server (`0.0.0.0:9101`)**
-  - **Scope:** Implement WebSocket endpoint supporting binary and text frames for Web clients.
+  - **Scope:** Implement WebSocket endpoint supporting binary and text frames. Browser client integration and a web Studio UI are not implemented.
   - **Inputs:** WS client frames.
   - **Outputs:** Demultiplexed ESC/POS bytes and JSON-RPC control messages.
   - **DoD:** Verified bidirectional communication with Chrome and Edge browsers.
@@ -882,7 +882,7 @@ The project is structured into **4 sequential, highly focused development phases
   - **Outputs:** Visual slide-out animation and updated `DLE EOT 1` status bitmask.
   - **DoD:** Status bit 2 toggles accurately in telemetry queries.
 - [ ] **2.8 Studio Hardware Control & Inspection Dashboard**
-  - **Scope:** Build desktop/web UI panel displaying live hex dumps, paper roll width toggle, and error injection switches (Paper Out, Cover Open).
+  - **Scope:** Build the desktop UI panel displaying live hex dumps, paper roll width toggle, and error injection switches (Paper Out, Cover Open). Web UI implementation is not planned for the current target.
   - **Inputs:** User control inputs.
   - **Outputs:** Simulated hardware fault states affecting `DLE EOT` responses.
   - **DoD:** Error toggles immediately reflect in connected client queries.
@@ -989,7 +989,7 @@ The project is structured into **4 sequential, highly focused development phases
    - The FSM parser handles unexpected or malformed escape sequences gracefully by resetting to `STATE_GROUND` without throwing unhandled exceptions.
    - Dynamic memory allocations for bitmaps (`GS v 0`) enforce a strict maximum ceiling ($W_{\max} = 1024\text{ dots}, H_{\max} = 8192\text{ dots}$) to eliminate Out-Of-Memory (OOM) attack vectors.
 2. **Local Network Security Boundary:**
-   - The RAW TCP listener binds to local network interfaces. For Web environments, WebSocket connections enforce Origin header validation to prevent cross-site websocket hijacking (CSWSH) from malicious browser tabs.
+   - The RAW TCP listener binds to local network interfaces. WebSocket Origin header validation is not implemented in the current server; browser-facing Origin enforcement is deferred until a web client is added.
 3. **Strict Memory Zeroization:**
    - Memory buffers storing sensitive receipt data (e.g., payment card customer masks, transaction IDs) are explicitly cleared after bitmap rasterization.
 

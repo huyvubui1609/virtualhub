@@ -4,7 +4,7 @@
 [![CI Gate](https://github.com/huyvubui1609/virtualhub/actions/workflows/ci.yml/badge.svg)](https://github.com/huyvubui1609/virtualhub/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/badge/Release-v0.5.0-blue.svg?logo=github)](https://github.com/huyvubui1609/virtualhub/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-1.7.0-4285F4.svg?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
+[![Compose Desktop](https://img.shields.io/badge/Compose_Desktop-1.7.0-4285F4.svg?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
 [![Android API](https://img.shields.io/badge/Android-API%2024%2B-34A853.svg?logo=android&logoColor=white)](https://developer.android.com)
 [![Protocol](https://img.shields.io/badge/Protocol-Epson%20ESC%2FPOS%20Standard-informational.svg)](docs/specs/)
 [![Isolation](https://img.shields.io/badge/Isolation-Local%20LAN-success.svg)](BRD.md)
@@ -22,7 +22,7 @@ Engineering software for physical POS peripherals such as thermal receipt printe
 
 ### VirtualHub Features
 **VirtualHub** (`VIRTUALHUB-CORE-V1`) provides software peripherals for development and testing:
-- **Virtual Peripheral Studio (`:studio`):** A desktop and web emulator (Compose Multiplatform & Skia) with a 2D thermal paper roll canvas (58mm/80mm at 203 DPI), Java NIO TCP (`:9100`), WebSocket (`:9101`), Zeroconf mDNS discovery, and mechanical audio playback.
+- **Virtual Peripheral Studio (`:studio`):** A Compose Desktop (JVM) emulator with a 2D thermal paper roll canvas (58mm/80mm at 203 DPI), Java NIO TCP (`:9100`), WebSocket (`:9101`), Zeroconf mDNS discovery, and mechanical audio playback. The web build is not implemented.
 - **Universal Android Driver SDK (`:sdk-android`):** A zero-dependency, pure Kotlin driver library (Android API 24+) with a fluent `ReceiptBuilder` DSL, Channel-based atomic command serialization, non-blocking Java NIO socket transport, and mDNS auto-discovery.
 - **Headless Visual Regression CLI (`:cli-ci`):** A standalone headless command-line runner that decodes raw ESC/POS byte dumps, renders offscreen Skia receipt images, and enforces automated **Structural Similarity Index Measure (SSIM)** pixel gates in cloud CI/CD pipelines.
 - **Sample POS Showcase App (`:sample-pos`):** A Jetpack Compose Android POS application demonstrating retail workflows, dynamic VietQR generation, itemized carts, and live hardware fault monitoring.
@@ -127,7 +127,7 @@ flowchart TB
 | Module | Target Platform | Primary Architectural Responsibility |
 | :--- | :--- | :--- |
 | **`:core`** | **Pure Kotlin Multiplatform** (`commonMain`) | Protocol parsing engine. Contains the deterministic octet-by-octet streaming Finite State Machine (`BytecodeFsm`), AST node generation, 1-bit monochrome rasterizer, 1D/2D barcode encoders (Code128, EAN-13, QR Code Model 2), and out-of-band telemetry (`DLE EOT`). Zero GUI, zero network. |
-| **`:studio`** | **Compose Multiplatform** (Windows & Web) | Real-time hardware emulation workbench. Runs a non-blocking Java NIO TCP Server (`9100`), RFC 6455 WebSocket Server (`9101`), jMDNS Zeroconf service broadcaster (`_escpos._tcp.local`), Skiko 2D continuous thermal roll canvas at 60 FPS, and low-latency mechanical audio pipeline (`cutter_mechanical.wav`, `solenoid_kick.wav`). |
+| **`:studio`** | **Compose Desktop** (JVM) | Real-time hardware emulation workbench. Runs a non-blocking Java NIO TCP Server (`9100`), RFC 6455 WebSocket Server (`9101`), jMDNS Zeroconf service broadcaster (`_escpos._tcp.local`), Skiko 2D continuous thermal roll canvas at 60 FPS, and low-latency mechanical audio pipeline (`cutter_mechanical.wav`, `solenoid_kick.wav`). A web build is not implemented. |
 | **`:sdk-android`** | **Android Native** (API 24+) | Zero-dependency, pure Kotlin peripheral driver client. Provides a fluent `ReceiptBuilder` DSL, Coroutine Channel Actor with Mutex locking to eliminate interleaved byte corruption, Java NIO socket transport with automatic reconnection, and Android `NsdManager` mDNS discovery. |
 | **`:cli-ci`** | **Headless JVM Executable** | Standalone command-line visual regression runner. Consumes raw ESC/POS byte streams from stdin or disk, renders offscreen Skiko surfaces to PNG, and executes SSIM pixel diffs to guard against UI regressions in CI. |
 | **`:sample-pos`** | **Android Mobile / Tablet** (API 24+) | Showcase Coffee Roastery Point-of-Sale app built with Jetpack Compose, showcasing mDNS auto-discovery, itemized cart management, dynamic VietQR generation, and live hardware telemetry monitoring. |
@@ -145,7 +145,7 @@ cd virtualhub
 ```
 
 ### Step 2: Launch Virtual Peripheral Studio
-Launch the Compose Multiplatform Desktop workbench on Windows:
+Launch the Compose Desktop workbench on Windows:
 ```powershell
 ./gradlew :studio:run
 ```
@@ -484,7 +484,7 @@ All commits follow the [Conventional Commits](https://www.conventionalcommits.or
 ### Semantic Versioning Milestone Tags
 VirtualHub releases follow strict [SemVer 2.0.0](https://semver.org/):
 - `v0.1.0`: Core Protocol Engine & Bytecode FSM
-- `v0.2.0`: Compose Multiplatform Virtual Peripheral Studio
+- `v0.2.0`: Compose Desktop Virtual Peripheral Studio
 - `v0.3.0`: Pure Kotlin Android Driver SDK & Channel Actor
 - `v0.4.0`: Headless CI Regression Runner & SSIM Engine
 - `v0.5.0`: Jetpack Compose Sample POS Application & Visual Design System

@@ -51,7 +51,7 @@ Adopt the **Ponytail** engineering ethos: *The best code is the code never writt
 ## 3. UI/UX Standards for Virtual Peripheral Studio (`:studio`)
 *(The 3-Skill Triumvirate: `/ui-ux-pro-max`, `/hallmark`, `/impeccable`)*
 
-All UI design and implementation across the VirtualHub Studio (Compose Multiplatform Desktop Windows & WebAssembly) must strictly adhere to the following 3-pillar synergy:
+All UI design and implementation across the VirtualHub Studio (Compose Desktop on the JVM; a web build is not implemented) must strictly adhere to the following 3-pillar synergy:
 
 ### Pillar 1: Knowledge & Design System Tokens (`/ui-ux-pro-max`)
 - **Theme:** Professional Dark Obsidian Hardware Workbench.
@@ -66,7 +66,7 @@ All UI design and implementation across the VirtualHub Studio (Compose Multiplat
 - **Typography & Ergonomics:**
   - Tabular & Hex Telemetry: `JetBrains Mono` / monospace for raw byte stream logs, packet lengths, and dot coordinates.
   - Interface Labels: Clean System Sans (`Inter` / Segoe UI).
-  - Touch & Click Targets: Strictly $\ge 44\times 44\text{px}$ (Desktop/Web) or $\ge 48\times 48\text{dp}$ (Android).
+  - Touch & Click Targets: Strictly $\ge 44\times 44\text{px}$ (Desktop) or $\ge 48\times 48\text{dp}$ (Android).
   - Contrast Ratio: Minimum `4.5:1` (WCAG 2.1 AA) across all text labels and controls.
 
 ### Pillar 2: Anti-Slop Layout Craftsmanship 0 → 1 (`/hallmark`)
@@ -94,10 +94,10 @@ All UI design and implementation across the VirtualHub Studio (Compose Multiplat
 
 | Platform / Subsystem | Primary Role | Technologies & Core Capabilities |
 | :--- | :--- | :--- |
-| **`:core`** | **Protocol Engine** | Pure Kotlin Multiplatform library (`commonMain`). Streaming FSM, AST generation, 1-bit monochrome rasterizer, codepage engine. Zero GUI, zero network. Shared across Studio, Android SDK, and CLI. |
-| **`:studio` (Windows)** | **Hardware Emulator** | Compose Multiplatform Desktop (Windows JVM / Skiko). Non-blocking Java NIO RAW TCP Socket (:9100), WebSocket (:9101), mDNS broadcaster (`_escpos._tcp.local`), mechanical audio synthesizer, cash drawer simulator. |
-| **`:studio` (Web)** | **Web Peripheral Studio** | Compose Multiplatform Web (CanvasKit / Wasm). Connects via WebSocket client to local/network printer servers, visual paper roll rendering. |
-| **`:sdk-android`** | **Universal Driver SDK** | Pure Kotlin Native/JVM SDK (Android API 24+). Fluent Builder DSL, Channel-based atomic serialization, Java NIO non-blocking TCP transport, mDNS resolver (`NsdManager`). |
+| **`:core`** | **Protocol Engine** | Pure Kotlin Multiplatform library (`commonMain`, JVM target only). Streaming FSM, AST generation, 1-bit monochrome rasterizer, codepage engine. Zero GUI, zero network. Shared across Studio, Android SDK, and CLI. |
+| **`:studio` (Desktop)** | **Hardware Emulator** | Compose Desktop (JVM / Skiko; developed on Windows). Non-blocking Java NIO RAW TCP Socket (:9100), WebSocket (:9101), mDNS broadcaster (`_escpos._tcp.local`), mechanical audio synthesizer, cash drawer simulator. |
+| **`:studio` (Web)** | **Web Peripheral Studio (not implemented)** | No web target exists. Planned: Compose Multiplatform Web (CanvasKit / Wasm) that connects via WebSocket client to local/network printer servers, visual paper roll rendering. |
+| **`:sdk-android`** | **Universal Driver SDK** | Pure Kotlin Android library (Android API 24+). Fluent Builder DSL, Channel-based atomic serialization, Java NIO non-blocking TCP transport, mDNS resolver (`NsdManager`). |
 | **`:cli-ci`** | **Headless Regression Runner** | Standalone Headless Kotlin/JVM CLI executable. Consumes ESC/POS byte dumps from stdin/file, renders offscreen Skiko surface to PNG, executes SSIM pixel diff. |
 
 ---
@@ -116,7 +116,7 @@ virtualhub/
 │   │       ├── codepage/         # Character Code Page Mappings (PC437, WPC1252, TCVN-3)
 │   │       └── telemetry/        # Bi-directional Real-time Status (DLE EOT, ASB)
 │   └── src/commonTest/kotlin/    # Cross-platform Protocol Unit Tests
-├── studio/                       # Virtual Peripheral Studio (Compose Multiplatform Desktop & Web)
+├── studio/                       # Virtual Peripheral Studio (Compose Desktop, JVM)
 │   ├── src/jvmMain/kotlin/
 │   │   └── com/virtualhub/studio/
 │   │       ├── canvas/           # Skiko/Skia 2D Continuous Thermal Roll Painter & Shaders
@@ -124,7 +124,7 @@ virtualhub/
 │   │       ├── server/           # Java NIO Non-blocking TCP Server (Port 9100) & WebSocket (RFC 6455)
 │   │       ├── mdns/             # Zeroconf mDNS Service Broadcaster (jMDNS) (_escpos._tcp.local)
 │   │       ├── drawer/           # Cash Drawer Solenoid & Sensor Simulation Controller
-│   │       └── ui/               # Compose Multiplatform Studio Dashboard (Dark Obsidian Workbench)
+│   │       └── ui/               # Compose Desktop Studio Dashboard (Dark Obsidian Workbench)
 │   └── src/jvmMain/resources/audio/ # PCM WAV Audio Samples (cutter_cut.wav, solenoid_kick.wav)
 ├── sdk-android/                  # Pure Kotlin Android Peripheral Driver SDK (:aar)
 │   ├── src/main/kotlin/

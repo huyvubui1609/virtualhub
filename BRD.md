@@ -10,7 +10,7 @@
 - **Document Version:** 1.0.0
 - **Classification:** Public Source-Available Architectural Blueprint & System Specification
 - **Target Audience:** Point-of-Sale (POS) Engineers, IoT & Logistics Developers, Mobile Hardware Interop Architects, Automated QA Engineers
-- **Scope:** Virtual Peripheral Server (Windows Desktop & Web), Universal Driver SDK (Android & Desktop), Automated CI Visual Regression Runner
+- **Scope:** Virtual Peripheral Server (desktop JVM; web build not implemented), Universal Driver SDK (Android; desktop SDK not implemented), Automated CI Visual Regression Runner
 
 ---
 
@@ -21,17 +21,17 @@ Engineering applications that interface with physical hardware peripherals (Poin
 
 1. **Prohibitive Hardware Procurement Costs:** Physical thermal receipt printers (Epson, Star Micronics), dedicated 2D barcode scanners (Zebra, Honeywell), EMV payment terminals, and electronic scales cost between \$300 and \$2,000 per developer station. Students, independent developers, and remote engineering teams are routinely blocked from learning or building hardware-integrated applications.
 2. **Broken CI/CD & Automated Testing Pipelines:** Physical peripherals cannot be attached to cloud-hosted CI runners (GitHub Actions, GitLab CI). Consequently, print layout formatting, byte-level packet framing, and hardware connection failure states are almost never covered by automated end-to-end regression tests.
-3. **Driver Fragmentation & Proprietary Vendor Lock-In:** Hardware manufacturers provide closed-source, platform-specific SDKs with erratic connection lifecycles, memory leaks, and inconsistent error semantics across Android, Windows, and Web.
+3. **Driver Fragmentation & Proprietary Vendor Lock-In:** Hardware manufacturers provide closed-source, platform-specific SDKs with erratic connection lifecycles, memory leaks, and inconsistent error semantics across Android and Windows.
 
 ### 1.2 The VirtualHub Vision
 **VirtualHub** is a source-available, cross-platform Virtual Hardware Peripheral & POS Protocol Mocking Harness. It eliminates the need for physical hardware during development and testing by delivering:
-- A high-fidelity **Virtual Peripheral Studio** (Windows Desktop & Web) that acts as a real-time hardware emulator, receiving raw bytecode over standard network ports and visualizing thermal receipt rendering, paper cuts, barcode emissions, and cash drawer solenoid kicks.
-- A standardized, production-grade **Peripheral Driver SDK** (Android Native Kotlin & Cross-Platform) providing deterministic connection lifecycle management, automated reconnection, and byte buffer serialization.
+- A high-fidelity **Virtual Peripheral Studio** (desktop JVM; web build not implemented) that acts as a real-time hardware emulator, receiving raw bytecode over standard network ports and visualizing thermal receipt rendering, paper cuts, barcode emissions, and cash drawer solenoid kicks.
+- A standardized, production-grade **Peripheral Driver SDK** (Android, Kotlin) providing deterministic connection lifecycle management, automated reconnection, and byte buffer serialization.
 - A headless **Automated Visual Regression CLI** for continuous integration environments, converting raw ESC/POS byte streams into pixel-perfect PNG receipts for snapshot testing.
 
 ```mermaid
 flowchart LR
-    subgraph ClientHost["Client Device / App (Android / Compose Multiplatform / POS)"]
+    subgraph ClientHost["Client Device / App (Android POS)"]
         MobileApp["Android POS / Retail App"]
         DriverSDK["VirtualHub Driver SDK (:client:driver)"]
         MobileApp --> DriverSDK
@@ -43,7 +43,7 @@ flowchart LR
         BLE["Virtual BLE GATT Service"]
     end
 
-    subgraph ServerHost["VirtualHub Peripheral Studio (Windows Desktop / Web)"]
+    subgraph ServerHost["VirtualHub Peripheral Studio (Desktop JVM)"]
         ProtocolParser["Bytecode Parser & Framing Engine"]
         
         subgraph EmulatedPeripherals["Emulated Hardware Rack"]
@@ -77,7 +77,7 @@ flowchart LR
 
 ## 2. Target Beneficiaries & Value Proposition
 
-- **For Developers & Students:** Access to an interactive hardware lab. Anyone with an Android phone and a Windows computer or web browser can learn binary protocol parsing, socket programming, and hardware-attached software architecture without buying expensive peripherals.
+- **For Developers & Students:** Access to an interactive hardware lab. Anyone with an Android phone and a Windows computer can learn binary protocol parsing, socket programming, and hardware-attached software architecture without buying expensive peripherals.
 - **For Enterprise POS & Retail Teams:** Fast-tracks developer onboarding and enables 100% automated CI test coverage for receipt layout rendering, multi-language font codepages, and connection fault handling.
 - **For Field QA & Automation Engineers:** Empirically verify boundary conditions (paper out, print head overheating, connection drop mid-receipt, corrupted byte packets) at the click of a button.
 
@@ -89,10 +89,10 @@ The system design strictly adheres to global hardware communication standards (*
 
 | Subsystem | Technology Choice | Architectural Standard & Rationale |
 | :--- | :--- | :--- |
-| **Peripheral Studio (Desktop/Web)** | Compose Multiplatform (Desktop Windows & Web Wasm) | Cross-platform GPU-accelerated canvas rendering using Skia/Skiko; high-performance local Java NIO TCP/WebSocket server. |
+| **Peripheral Studio (Desktop)** | Compose Desktop (JVM). Web (Wasm) build not implemented. | Cross-platform GPU-accelerated canvas rendering using Skia/Skiko; high-performance local Java NIO TCP/WebSocket server. |
 | **Receipt Rendering Engine** | Custom Skia Canvas & 2D Rasterizer | Pixel-accurate emulation of 58mm (384 dots) and 80mm (576 dots) continuous thermal paper roll formatting. |
-| **Android Driver SDK** | Kotlin Native / Kotlin Multiplatform (KMP) | Modern coroutines-based structured concurrency; zero external dependencies; clean layered architecture. |
-| **Network & Transport Layer** | Raw Non-Blocking Sockets (Java NIO) & Ktor | Low-latency TCP listener on standard POS RAW port `9100`; RFC 6455 WebSocket for browser integration. |
+| **Android Driver SDK** | Kotlin Android library; shares the protocol engine with `:core` (Kotlin Multiplatform, JVM target) | Modern coroutines-based structured concurrency; zero external dependencies; clean layered architecture. |
+| **Network & Transport Layer** | Raw Non-Blocking Sockets (Java NIO) | Low-latency TCP listener on standard POS RAW port `9100`; RFC 6455 WebSocket server. |
 | **Discovery Protocol** | mDNS / DNS-SD (`_escpos._tcp.local`) | Zero-configuration local network discovery allowing Android apps to auto-discover the VirtualHub studio. |
 | **Headless CI Runner** | Kotlin / Skiko CLI (JVM) | Standalone command-line executable that consumes raw byte dumps and outputs deterministic PNG snapshots for GitHub Actions. |
 
@@ -147,7 +147,7 @@ The system design strictly adheres to global hardware communication standards (*
 │ SDK Memory Footprint              │ < 8 MB active heap allocation      │
 │ Zero Cloud Dependency             │ 100% offline & local network only  │
 │ CI Headless Processing Speed      │ < 50 ms per receipt image render   │
-│ Client OS Support                 │ Android API 24+, Windows 10/11, Web│
+│ Client OS Support                 │ Android API 24+, Windows 10/11; web build not implemented │
 └───────────────────────────────────┴────────────────────────────────────┘
 ```
 
@@ -198,7 +198,7 @@ sequenceDiagram
   - Skia/Canvas continuous thermal paper roll visualization with smooth auto-scroll.
   - Sound effect synthesizer for paper cut and solenoid kick triggers.
 - **Milestone 3 (Sprint 3 - Android Driver SDK & Discovery):**
-  - Kotlin Native / KMP Driver SDK with fluent builder DSL.
+  - Kotlin Android Driver SDK with fluent builder DSL.
   - mDNS zero-config network discovery (`_escpos._tcp.local`).
   - Resilient TCP socket client with auto-reconnect and state flow emission.
 - **Milestone 4 (Sprint 4 - Virtual Barcode & Headless CI CLI):**
