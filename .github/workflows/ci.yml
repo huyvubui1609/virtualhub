@@ -220,7 +220,7 @@ jobs:
 
           xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
           xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" --sample sample_receipt_58mm
-          sleep 3
+          sleep 10
           xcrun simctl io "$SIM_UDID" screenshot build/ios/screenshots/rendered-receipt-58mm.png
 
           xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
