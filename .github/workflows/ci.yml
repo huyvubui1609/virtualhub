@@ -183,6 +183,21 @@ jobs:
           cd iosApp
           xcodegen generate
 
+      - name: Start local iOS stub printer
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios
+          IOS_STUB_OUTPUT="$GITHUB_WORKSPACE/build/ios/received_print_job.bin" \
+            nohup python3 scripts/ios_stub_printer.py > build/ios/stub-printer.log 2>&1 &
+          echo $! > build/ios/stub-printer.pid
+          sleep 1
+          python3 - <<'PY'
+          import socket
+          with socket.create_connection(("127.0.0.1", 9100), timeout=2):
+              pass
+          PY
+
       - name: Boot iPhone simulator and run XCTest + XCUITest
         shell: bash
         run: |
@@ -202,6 +217,20 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" 2>&1 | tee build/ios/xcodebuild-test.log
+
+      - name: Verify stub printer received print bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s build/ios/received_print_job.bin
+          python3 - <<'PY'
+          from pathlib import Path
+
+          data = Path("build/ios/received_print_job.bin").read_bytes()
+          assert data.startswith(b"\x1b\x40"), "Print job does not start with ESC @"
+          assert b"\x1d\x56" in data, "Print job does not contain GS V"
+          print(f"Verified stub print job: {len(data)} bytes")
+          PY
 
       - name: Capture simulator screenshots
         shell: bash
@@ -225,8 +254,13 @@ jobs:
 
           xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
           xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" --sample sample_qrcode_80mm
-          sleep 3
+          sleep 10
           xcrun simctl io "$SIM_UDID" screenshot build/ios/screenshots/rendered-receipt-qr.png
+
+          xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
+          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" --tab-print --host 127.0.0.1 --port 9100
+          sleep 5
+          xcrun simctl io "$SIM_UDID" screenshot build/ios/screenshots/print-workbench.png
 
           ls -lh build/ios/screenshots/
 

@@ -32,4 +32,55 @@ final class ReceiptViewerUITests: XCTestCase {
         receiptScreenshot.lifetime = .keepAlways
         add(receiptScreenshot)
     }
+
+    func testPrintSampleToLocalStubPrinter() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let printTab = app.buttons["tab_print"]
+        XCTAssertTrue(printTab.waitForExistence(timeout: 10), "Print tab should appear")
+        printTab.tap()
+
+        let hostField = app.textFields["manualHostField"]
+        XCTAssertTrue(hostField.waitForExistence(timeout: 10), "Host field should appear")
+        hostField.tap()
+        hostField.clearAndEnterText("127.0.0.1")
+
+        let portField = app.textFields["manualPortField"]
+        XCTAssertTrue(portField.waitForExistence(timeout: 10), "Port field should appear")
+        portField.tap()
+        portField.clearAndEnterText("9100")
+
+        app.buttons["connectButton"].tap()
+        let connected = app.staticTexts["connectionStatusText"]
+        XCTAssertTrue(connected.waitForExistence(timeout: 10), "Connection status should appear")
+        let connectedExpectation = XCTWaiter.wait(
+            for: [expectation(for: NSPredicate(format: "label == 'Connected'"), evaluatedWith: connected)],
+            timeout: 10
+        )
+        XCTAssertEqual(connectedExpectation, .completed, "Printer should connect")
+
+        app.buttons["printSampleButton"].tap()
+        let statusMessage = app.staticTexts["printStatusMessage"]
+        XCTAssertTrue(statusMessage.waitForExistence(timeout: 10), "Print status should appear")
+        XCTAssertTrue(statusMessage.label.contains("Print successful"), "Print should succeed")
+
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "print-workbench"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+}
+
+private extension XCUIElement {
+    func clearAndEnterText(_ text: String) {
+        guard let stringValue = value as? String else {
+            typeText(text)
+            return
+        }
+        if !stringValue.isEmpty {
+            tap(withNumberOfTaps: 3, numberOfTouches: 1)
+        }
+        typeText(text)
+    }
 }
