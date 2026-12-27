@@ -47,7 +47,10 @@ class VirtualHubPrinterImpl internal constructor(
     override suspend fun print(block: ReceiptBuilder.() -> Unit): PrintResult {
         val builder = ReceiptBuilderImpl()
         builder.block()
-        val bytes = builder.toByteArray()
+        return printBytes(builder.build())
+    }
+
+    override suspend fun printBytes(bytes: ByteArray): PrintResult {
         if (bytes.isEmpty()) {
             return PrintResult.Success(0)
         }

@@ -6,6 +6,8 @@ import com.virtualhub.core.ast.*
  * Fluent builder DSL for composing POS thermal receipts.
  */
 interface ReceiptBuilder {
+    /** Builds the complete ESC/POS byte stream. */
+    fun build(): ByteArray
 
     /** Initializes printer hardware, resets buffers and attributes (`ESC @`). */
     fun initialize(): ReceiptBuilder

@@ -31,12 +31,25 @@ data class RawArgbImage(
  * Concrete implementation of the [ReceiptBuilder] fluent DSL.
  */
 class ReceiptBuilderImpl(
-    defaultColumns: Int = 48
+    paperWidthMm: Int = 80,
+    dpi: Int = 203
 ) : ReceiptBuilder {
 
-    private val serializer = PacketSerializer(defaultColumns)
+    private val serializer = PacketSerializer(
+        when (paperWidthMm) {
+            58 -> 32
+            else -> 48
+        }
+    )
 
-    fun toByteArray(): ByteArray = serializer.toByteArray()
+    constructor(defaultColumns: Int) : this(
+        paperWidthMm = if (defaultColumns == 32) 58 else 80,
+        dpi = 203
+    )
+
+    fun toByteArray(): ByteArray = build()
+
+    override fun build(): ByteArray = serializer.toByteArray()
 
     override fun initialize(): ReceiptBuilder {
         serializer.writeInitialize()

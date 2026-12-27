@@ -33,8 +33,13 @@ kotlin {
         }
     }
 
-    iosArm64()
-    iosSimulatorArm64()
+    listOf(iosArm64(), iosSimulatorArm64()).forEach {
+        it.binaries.framework {
+            baseName = "VirtualHubKit"
+            isStatic = true
+            export(project(":core"))
+        }
+    }
 
     sourceSets {
         commonMain.dependencies {

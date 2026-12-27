@@ -21,6 +21,9 @@ interface VirtualHubPrinter : AutoCloseable {
      */
     suspend fun print(block: ReceiptBuilder.() -> Unit): PrintResult
 
+    /** Executes an already serialized ESC/POS byte stream. */
+    suspend fun printBytes(bytes: ByteArray): PrintResult
+
     /**
      * Query real-time status immediately out-of-band using DLE EOT.
      */

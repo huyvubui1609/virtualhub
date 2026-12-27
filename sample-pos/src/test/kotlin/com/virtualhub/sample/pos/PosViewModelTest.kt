@@ -46,7 +46,10 @@ class FakePrinter : VirtualHubPrinter {
     override suspend fun print(block: ReceiptBuilder.() -> Unit): PrintResult {
         val builder = ReceiptBuilderImpl()
         builder.block()
-        val bytes = builder.toByteArray()
+        return printBytes(builder.build())
+    }
+
+    override suspend fun printBytes(bytes: ByteArray): PrintResult {
         printedByteBlocks.add(bytes)
         return PrintResult.Success(bytes.size)
     }
