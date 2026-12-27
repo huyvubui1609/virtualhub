@@ -1,3 +1,4 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 @file:Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA")
 
 package com.virtualhub.sdk
@@ -41,7 +42,8 @@ actual class TestLoopbackServer actual constructor() {
             if (getsockname(listenFd, address.ptr.reinterpret(), addressLength.ptr) != 0) {
                 throw IllegalStateException("Could not read loopback port")
             }
-            port = ntohs(address.sin_port).toInt()
+            val rawPort = address.sin_port.toInt()
+            port = ((rawPort and 0xFF) shl 8) or ((rawPort shr 8) and 0xFF)
         }
     }
 
