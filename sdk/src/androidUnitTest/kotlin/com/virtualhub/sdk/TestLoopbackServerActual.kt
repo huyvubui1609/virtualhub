@@ -30,6 +30,35 @@ actual class TestLoopbackServer actual constructor() {
         output
     }
 
+    actual suspend fun receiveHttpUpgradeRequest(): ByteArray = withContext(Dispatchers.IO) {
+        val socket = client ?: server.accept().also { client = it }
+        val output = mutableListOf<Byte>()
+        val readBuffer = ByteBuffer.allocate(1)
+        var matchState = 0
+        while (matchState != 4) {
+            readBuffer.clear()
+            val read = socket.read(readBuffer)
+            if (read < 0) throw java.io.IOException("Peer disconnected")
+            if (read == 0) continue
+            readBuffer.flip()
+            val value = readBuffer.get()
+            output.add(value)
+            matchState = when {
+                (matchState == 0 || matchState == 2) && value == '\r'.code.toByte() -> matchState + 1
+                (matchState == 1 || matchState == 3) && value == '\n'.code.toByte() -> matchState + 1
+                value == '\r'.code.toByte() -> 1
+                else -> 0
+            }
+        }
+        output.toByteArray()
+    }
+
+    actual suspend fun send(bytes: ByteArray) = withContext(Dispatchers.IO) {
+        val socket = client ?: server.accept().also { client = it }
+        val buffer = ByteBuffer.wrap(bytes)
+        while (buffer.hasRemaining()) socket.write(buffer)
+    }
+
     actual suspend fun receiveStatusRequestAndReply(status: Byte): ByteArray =
         withContext(Dispatchers.IO) {
             val socket = client ?: server.accept().also { client = it }

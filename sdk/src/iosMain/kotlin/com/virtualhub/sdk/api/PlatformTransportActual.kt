@@ -1,6 +1,6 @@
 package com.virtualhub.sdk.api
 
-import com.virtualhub.sdk.transport.StubTransportClient
+import com.virtualhub.sdk.transport.WebSocketTransportClient
 import com.virtualhub.sdk.transport.TcpTransportClient
 import com.virtualhub.sdk.transport.TransportClient
 import kotlinx.coroutines.CoroutineScope
@@ -18,5 +18,4 @@ actual fun createWebSocketTransport(
     options: ConnectionOptions,
     scope: CoroutineScope
 ): TransportClient =
-    // shortcut: iOS WebSocket transport is not implemented in Task 1; upgrade in Task 3
-    StubTransportClient()
+    WebSocketTransportClient(url, options, scope)

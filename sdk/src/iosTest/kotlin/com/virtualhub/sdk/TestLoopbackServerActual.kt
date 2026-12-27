@@ -71,6 +71,42 @@ actual class TestLoopbackServer actual constructor() {
     }
 
     @OptIn(ExperimentalForeignApi::class)
+    actual suspend fun receiveHttpUpgradeRequest(): ByteArray = withContext(Dispatchers.IO) {
+        val socket = acceptClient()
+        val output = mutableListOf<Byte>()
+        var matchState = 0
+        while (matchState != 4) {
+            val byte = ByteArray(1)
+            val read = byte.usePinned { pinned ->
+                recv(socket, pinned.addressOf(0), 1u, 0)
+            }
+            if (read <= 0L) throw SocketException("Peer disconnected")
+            val value = byte[0]
+            output.add(value)
+            matchState = when {
+                (matchState == 0 || matchState == 2) && value == '\r'.code.toByte() -> matchState + 1
+                (matchState == 1 || matchState == 3) && value == '\n'.code.toByte() -> matchState + 1
+                value == '\r'.code.toByte() -> 1
+                else -> 0
+            }
+        }
+        output.toByteArray()
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    actual suspend fun send(bytes: ByteArray) = withContext(Dispatchers.IO) {
+        val socket = acceptClient()
+        var offset = 0
+        while (offset < bytes.size) {
+            val written = bytes.usePinned { pinned ->
+                send(socket, pinned.addressOf(offset), (bytes.size - offset).toULong(), 0)
+            }
+            if (written <= 0L) throw SocketException("Peer disconnected")
+            offset += written.toInt()
+        }
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
     actual suspend fun receiveStatusRequestAndReply(status: Byte): ByteArray =
         withContext(Dispatchers.IO) {
             val socket = acceptClient()
