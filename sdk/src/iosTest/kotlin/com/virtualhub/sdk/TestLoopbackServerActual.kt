@@ -26,7 +26,8 @@ actual class TestLoopbackServer actual constructor() {
             setsockopt(listenFd, SOL_SOCKET, SO_REUSEADDR, reusable.ptr, sizeOf<IntVar>().convert())
 
             val address = alloc<sockaddr_in>()
-            address.sin_family = AF_INET.toUShort()
+            address.sin_len = sizeOf<sockaddr_in>().convert()
+            address.sin_family = AF_INET.convert()
             address.sin_port = 0u
             address.sin_addr.s_addr = 0x0100007fu
             val bindResult = bind(
