@@ -2,7 +2,7 @@
 > **Cross-Platform Virtual Hardware Peripheral, POS Protocol Mocking Engine & Universal Driver SDK**
 
 [![CI Gate](https://github.com/huyvubui1609/virtualhub/actions/workflows/ci.yml/badge.svg)](https://github.com/huyvubui1609/virtualhub/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/Release-v0.5.0-blue.svg?logo=github)](https://github.com/huyvubui1609/virtualhub/releases)
+[![Release](https://img.shields.io/badge/Release-v0.6.0-blue.svg?logo=github)](https://github.com/huyvubui1609/virtualhub/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose Desktop](https://img.shields.io/badge/Compose_Desktop-1.7.0-4285F4.svg?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
 [![Android API](https://img.shields.io/badge/Android-API%2024%2B-34A853.svg?logo=android&logoColor=white)](https://developer.android.com)
@@ -580,6 +580,7 @@ VirtualHub releases follow strict [SemVer 2.0.0](https://semver.org/):
 - `v0.3.0`: Pure Kotlin Android Driver SDK & Channel Actor
 - `v0.4.0`: Headless CI Regression Runner & SSIM Engine
 - `v0.5.0`: Jetpack Compose Sample POS Application & Visual Design System
+- `v0.6.0`: Kotlin Multiplatform Driver SDK (Android + iOS), VirtualHubKit Framework & iOS Printing Support
 
 ---
 

@@ -228,6 +228,12 @@ Since VirtualHub is maintained as a focused solo project, reject complex GitFlow
 
      # Phase 4: Headless CI Regression Runner
      git tag -a v0.4.0 -m "Milestone: Phase 4 Headless CI Runner completed"
+
+     # Phase 5: iOS Receipt Viewer & Sample POS
+     git tag -a v0.5.0 -m "Milestone: Phase 5 iOS Receipt Viewer & Sample POS completed"
+
+     # Phase 6: Kotlin Multiplatform Driver SDK & iOS Printing
+     git tag -a v0.6.0 -m "Milestone: Phase 6 Kotlin Multiplatform Driver SDK & iOS Printing completed"
      ```
 
 ### 🔒 Mandatory 4-Step Gate (Before any `git commit` or `git push`):

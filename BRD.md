@@ -7,7 +7,7 @@
 
 ### Document Control & Metadata
 - **Project Identifier:** `VIRTUALHUB-CORE-V1`
-- **Document Version:** 1.0.0
+- **Document Version:** 1.1.0 (Release v0.6.0)
 - **Classification:** Public Source-Available Architectural Blueprint & System Specification
 - **Target Audience:** Point-of-Sale (POS) Engineers, IoT & Logistics Developers, Mobile Hardware Interop Architects, Automated QA Engineers
 - **Scope:** Virtual Peripheral Server (desktop JVM; web build not implemented), Universal Driver SDK (Android & iOS via Kotlin Multiplatform; desktop SDK not implemented), iOS Receipt Viewer & Printer Workbench, Automated CI Visual Regression Runner
@@ -207,6 +207,15 @@ sequenceDiagram
   - Barcode injection dispatcher (keyboard wedge and socket stream).
   - Headless CLI tool for automated snapshot testing in GitHub Actions CI.
   - Complete documentation, architectural diagrams, and sample integration app.
+- **Milestone 5 (Sprint 5 - SwiftUI iOS Receipt Viewer & Sample POS Showcases):**
+  - Standalone SwiftUI app rendering bundled and imported ESC/POS byte streams on iOS 16+.
+  - Jetpack Compose Android POS reference showcase application (`:sample-pos`).
+- **Milestone 6 (Sprint 6 - Kotlin Multiplatform Driver SDK & iOS Printer Workbench):**
+  - Migrated driver SDK from Android-only `:sdk-android` to pure Kotlin Multiplatform `:sdk` (Android API 24+ and iOS arm64 / simulator).
+  - Common non-blocking socket transport layer (`PlatformSocket`) with native POSIX sockets on iOS and Java NIO on Android.
+  - Shared WebSocket client transport and Apple `Network.framework` Bonjour discovery (`_escpos._tcp`).
+  - Exported static framework `VirtualHubKit` with Swift interoperability facade (`VirtualHubSdk`).
+  - Interactive Printer Workbench in iOS app with automated CI testing against local stub printer on macOS runner.
 
 ---
 

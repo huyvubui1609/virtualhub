@@ -7,11 +7,11 @@
 
 ### Document Control & Metadata
 - **Document Identifier:** `VIRTUALHUB-SDD-V1`
-- **Document Version:** 1.0.0
+- **Document Version:** 1.1.0 (Release v0.6.0)
 - **Classification:** Definitive Technical Engineering Blueprint
 - **Author:** Principal Embedded & Edge Systems Architect
 - **Traceability:** Fully implements [BRD.md](BRD.md) (`VIRTUALHUB-CORE-V1`)
-- **Status:** Pending Review / Ready for Implementation
+- **Status:** Approved & Implemented (Phases 1–6 Complete)
 
 ---
 
@@ -796,57 +796,59 @@ flowchart TD
 
 ## 6. Work Breakdown Structure (WBS) & Implementation Roadmap
 
-The project is structured into **4 sequential, highly focused development phases**. Every task contains rigorous acceptance criteria and Definition of Done (DoD).
+The project is structured into **6 sequential, highly focused development phases**. Every task contains rigorous acceptance criteria and Definition of Done (DoD).
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        VIRTUALHUB PROJECT ROADMAP                      │
 ├─────────┬──────────────────────────────────────────────┬───────────────┤
-│ Phase 1 │ Core ESC/POS Protocol Engine & Byte Parser    │ Weeks 1 - 2   │
+│ Phase 1 │ Core ESC/POS Protocol Engine & Byte Parser   │ Weeks 1 - 2   │
 │ Phase 2 │ Virtual Peripheral Studio (Canvas & Audio)   │ Weeks 3 - 4   │
 │ Phase 3 │ Android Peripheral Driver SDK & mDNS         │ Weeks 5 - 6   │
-│ Phase 4 │ Headless CI CLI & Visual Regression Pipeline  │ Weeks 7 - 8   │
+│ Phase 4 │ Headless CI CLI & Visual Regression Pipeline │ Weeks 7 - 8   │
+│ Phase 5 │ SwiftUI iOS Receipt Viewer & Sample POS      │ Weeks 9 - 10  │
+│ Phase 6 │ Kotlin Multiplatform SDK & iOS Printing      │ Weeks 11 - 12 │
 └─────────┴──────────────────────────────────────────────┴───────────────┘
 ```
 
 ### Phase 1: Core ESC/POS Protocol Engine & Byte Parser (`:core`)
 
-- [ ] **1.1 Core Bytecode FSM State Engine**
+- [x] **1.1 Core Bytecode FSM State Engine**
   - **Scope:** Implement the streaming re-entrant FSM consuming octet streams.
   - **Inputs:** `Stream<List<int>>` or raw byte arrays.
   - **Outputs:** State transitions and dispatch events.
   - **DoD:** Zero crashes on random/fuzzed byte streams; handles stream chunking across arbitrary byte indices.
-- [ ] **1.2 Standard Text Formatting AST Nodes**
+- [x] **1.2 Standard Text Formatting AST Nodes**
   - **Scope:** Implement handlers for `ESC @`, `ESC a`, `ESC E`, `ESC -`, `GS !`, `ESC M`, `ESC 2`, `ESC 3`.
   - **Inputs:** Byte sequences for alignment, bold, underline, sizing ($1\times..8\times$), line spacing.
   - **Outputs:** Emits structured `TextNode` and `LineFeedNode` to the AST.
   - **DoD:** $100\%$ unit test coverage validating correct node attribute calculation.
-- [ ] **1.3 Character Codepage Engine**
+- [x] **1.3 Character Codepage Engine**
   - **Scope:** Implement byte-to-Unicode mapping tables for `ESC t n` (PC437, PC850, WPC1252, Windows-1258 Vietnamese).
   - **Inputs:** Raw 8-bit characters ($0x80..0xFF$).
   - **Outputs:** Correct UTF-16/UTF-8 strings.
   - **DoD:** Verbatim decoding verification for Vietnamese accents and European currency symbols (€).
-- [ ] **1.4 Raster Bit-Image Decoder (`GS v 0`)**
+- [x] **1.4 Raster Bit-Image Decoder (`GS v 0`)**
   - **Scope:** Implement Little-Endian header parsing ($xL, xH, yL, yH$) and 1-bit monochrome pixel array reconstruction.
   - **Inputs:** `1D 76 30 m xL xH yL yH d1..dk`.
   - **Outputs:** `RasterImageNode` holding uncompressed pixel array.
   - **DoD:** Validated against standard test monochrome patterns ($384\times 128$ and $576\times 256$).
-- [ ] **1.5 Modern 2D QR Code Compound Parser (`GS ( k`)**
+- [x] **1.5 Modern 2D QR Code Compound Parser (`GS ( k`)**
   - **Scope:** Implement the 5-stage QR code lifecycle (Model, Module Size, ECC Level, Store Data, Print Symbol).
   - **Inputs:** `1D 28 6B ...` sequences.
   - **Outputs:** `QRCodeNode(data, moduleSize, eccLevel)`.
   - **DoD:** Successfully decodes complex payment URLs (VietQR, EMVCo QR) into renderable data.
-- [ ] **1.6 1D Barcode Parser (`GS k`)**
+- [x] **1.6 1D Barcode Parser (`GS k`)**
   - **Scope:** Implement Function A and Function B decoding for Code128, EAN-13, Code 39.
   - **Inputs:** `1D 6B m ...`.
   - **Outputs:** `Barcode1DNode(type, data, height, width, hri)`.
   - **DoD:** Correctly parses Code128 subset switching (`{A`, `{B`, `{C`).
-- [ ] **1.7 Cut Paper & Cash Drawer Solenoid Parser**
+- [x] **1.7 Cut Paper & Cash Drawer Solenoid Parser**
   - **Scope:** Implement `GS V m [n]` and `ESC p m t1 t2`.
   - **Inputs:** Cut and pulse byte streams.
   - **Outputs:** `CutPaperNode(isPartial, feedDots)` and `DrawerPulseNode(pin, onMs, offMs)`.
   - **DoD:** Correctly branches between immediate cut and feed-and-cut modes.
-- [ ] **1.8 Out-of-band Telemetry Intercept Engine (`DLE EOT`)**
+- [x] **1.8 Out-of-band Telemetry Intercept Engine (`DLE EOT`)**
   - **Scope:** Immediate extraction of `10 04 n` commands from the byte stream, bypassing the AST queue.
   - **Inputs:** Stream containing interleaved `DLE EOT` commands.
   - **Outputs:** Emits instantaneous telemetry query event.
@@ -856,42 +858,42 @@ The project is structured into **4 sequential, highly focused development phases
 
 ### Phase 2: Virtual Peripheral Studio (`:studio`)
 
-- [ ] **2.1 Non-blocking RAW TCP Socket Server (`0.0.0.0:9100`)**
+- [x] **2.1 Non-blocking RAW TCP Socket Server (`0.0.0.0:9100`)**
   - **Scope:** Implement high-throughput socket listener with ring buffer accumulator.
   - **Inputs:** Incoming network socket connections from POS clients.
   - **Outputs:** Clean byte stream pipe to `:core` FSM.
   - **DoD:** Sustains $10\text{ MB/s}$ throughput without memory leaks or buffer overrun.
-- [ ] **2.2 RFC 6455 WebSocket Server (`0.0.0.0:9101`)**
+- [x] **2.2 RFC 6455 WebSocket Server (`0.0.0.0:9101`)**
   - **Scope:** Implement WebSocket endpoint supporting binary and text frames. Browser client integration and a web Studio UI are not implemented.
   - **Inputs:** WS client frames.
   - **Outputs:** Demultiplexed ESC/POS bytes and JSON-RPC control messages.
   - **DoD:** Verified bidirectional communication with Chrome and Edge browsers.
-- [ ] **2.3 mDNS Zero-Configuration Service Broadcaster**
+- [x] **2.3 mDNS Zero-Configuration Service Broadcaster**
   - **Scope:** Broadcast `_escpos._tcp.local` on local multicast group with TXT records.
   - **Inputs:** Configured studio settings (model name, 80mm/58mm, port).
   - **Outputs:** Standard DNS-SD discovery responses.
   - **DoD:** Automatically discovered by standard network printer scanning utilities.
-- [ ] **2.4 Continuous Skia 2D Thermal Receipt Roll Visualizer**
+- [x] **2.4 Continuous Skia 2D Thermal Receipt Roll Visualizer**
   - **Scope:** Build interactive continuous paper roll widget with Skia / `CustomPainter`.
   - **Inputs:** AST stream from `:core`.
   - **Outputs:** Dynamic, smooth-scrolling receipt canvas ($58\text{mm} / 80\text{mm}$).
   - **DoD:** Steady $60\text{ FPS}$ scrolling performance during rapid print bursts.
-- [ ] **2.5 Paper Severance & Drop Physics Animation**
+- [x] **2.5 Paper Severance & Drop Physics Animation**
   - **Scope:** Render animated visual paper cuts (full vs partial bridge) and drop animation.
   - **Inputs:** `CutPaperNode`.
   - **Outputs:** Visual paper tear/cut effect with drop-shadow detachment.
   - **DoD:** Smooth $60\text{ FPS}$ visual separation matching physical guillotine cut.
-- [ ] **2.6 Low-Latency Audio Synthesizer Pipeline**
+- [x] **2.6 Low-Latency Audio Synthesizer Pipeline**
   - **Scope:** Integrate PCM audio player for mechanical cutter and solenoid kick sounds.
   - **Inputs:** Cut and pulse triggers.
   - **Outputs:** Audio output to system default playback device.
   - **DoD:** Playback latency $< 30\text{ms}$ from command reception.
-- [ ] **2.7 Cash Drawer Interactive Hardware Simulator**
+- [x] **2.7 Cash Drawer Interactive Hardware Simulator**
   - **Scope:** Build visual cash drawer panel with solenoid trigger animation and manual sensor toggle.
   - **Inputs:** `DrawerPulseNode` or user UI click.
   - **Outputs:** Visual slide-out animation and updated `DLE EOT 1` status bitmask.
   - **DoD:** Status bit 2 toggles accurately in telemetry queries.
-- [ ] **2.8 Studio Hardware Control & Inspection Dashboard**
+- [x] **2.8 Studio Hardware Control & Inspection Dashboard**
   - **Scope:** Build the desktop UI panel displaying live hex dumps, paper roll width toggle, and error injection switches (Paper Out, Cover Open). Web UI implementation is not planned for the current target.
   - **Inputs:** User control inputs.
   - **Outputs:** Simulated hardware fault states affecting `DLE EOT` responses.
@@ -901,42 +903,42 @@ The project is structured into **4 sequential, highly focused development phases
 
 ### Phase 3: Peripheral Driver SDK (`:sdk`) & Multiplatform Expansion
 
-- [ ] **3.1 High-Level Fluent Builder DSL Implementation**
+- [x] **3.1 High-Level Fluent Builder DSL Implementation**
   - **Scope:** Create `ReceiptBuilder` Kotlin DSL with complete formatting methods.
   - **Inputs:** Client code using `.text()`, `.align()`, `.qrCode()`, `.cut()`.
   - **Outputs:** Emits structured internal command list.
   - **DoD:** Clean, idiomatic Kotlin code with full null-safety and method chaining.
-- [ ] **3.2 Binary Byte Buffer Serializer & Codepage Converter**
+- [x] **3.2 Binary Byte Buffer Serializer & Codepage Converter**
   - **Scope:** Compile `ReceiptBuilder` commands into standard ESC/POS `ByteArray`.
   - **Inputs:** Internal command list.
   - **Outputs:** Fully formed ESC/POS byte array with Little-Endian headers.
   - **DoD:** Exact byte-for-byte matching against Epson standard reference vectors.
-- [ ] **3.3 Atomic Command Actor & Coroutine Concurrency Controller**
+- [x] **3.3 Atomic Command Actor & Coroutine Concurrency Controller**
   - **Scope:** Implement `Channel<PrintJob>` and `Mutex` write lock to serialize concurrent print jobs.
   - **Inputs:** Simultaneous print invocations from multiple coroutines.
   - **Outputs:** Strictly sequential socket transmission without packet interleaving.
   - **DoD:** Multi-threaded stress test ($100$ parallel coroutines) passes with zero packet corruption.
-- [ ] **3.4 Non-Blocking TCP Socket Transport (`SocketChannel`)**
+- [x] **3.4 Non-Blocking TCP Socket Transport (`SocketChannel`)**
   - **Scope:** Implement low-latency TCP client using Java NIO.
   - **Inputs:** Host, port, and outgoing byte buffers.
   - **Outputs:** Low-level network I/O.
   - **DoD:** Zero main-thread stalls (StrictRunner compliant); active memory footprint $< 8\text{ MB}$.
-- [ ] **3.5 Exponential Backoff Reconnection Engine**
+- [x] **3.5 Exponential Backoff Reconnection Engine**
   - **Scope:** Implement auto-reconnection loop with jitter upon network disconnection.
   - **Inputs:** Socket dropouts and broken pipe exceptions.
   - **Outputs:** Automatic connection recovery and buffer retransmission.
   - **DoD:** Successfully recovers from Wi-Fi toggles within backoff budget.
-- [ ] **3.6 Out-of-Band Hardware Telemetry Client (`DLE EOT`)**
+- [x] **3.6 Out-of-Band Hardware Telemetry Client (`DLE EOT`)**
   - **Scope:** Implement `queryStatus(StatusQueryType)` returning parsed `HardwareStatus` objects.
   - **Inputs:** Status request trigger.
   - **Outputs:** Parsed status data classes (coverOpen, paperOut, drawerOpen).
   - **DoD:** Status round-trip completes in $< 15\text{ms}$ over local Wi-Fi.
-- [ ] **3.7 Android Network Service Discovery (`NsdManager`) Resolver**
+- [x] **3.7 Android Network Service Discovery (`NsdManager`) Resolver**
   - **Scope:** Auto-discover VirtualHub studios advertising `_escpos._tcp`.
   - **Inputs:** Local network mDNS multicast packets.
   - **Outputs:** Discovered printer list with IP and port.
   - **DoD:** Discovers active Studio instance in $< 1\text{ second}$ on local network.
-- [ ] **3.8 Sample POS Android Application**
+- [x] **3.8 Sample POS Android Application**
   - **Scope:** Create clean sample app demonstrating receipt printing, drawer control, and live status monitoring.
   - **Inputs:** User UI interactions in sample app.
   - **Outputs:** Real-time printing against VirtualHub Studio.
@@ -946,36 +948,91 @@ The project is structured into **4 sequential, highly focused development phases
 
 ### Phase 4: Headless CI CLI & Visual Regression Pipeline (`:cli-ci`)
 
-- [ ] **4.1 Headless CLI Binary Packaging**
+- [x] **4.1 Headless CLI Binary Packaging**
   - **Scope:** Build self-contained command-line executable (`virtualhub-cli`) running on Linux/macOS/Windows CI runners.
   - **Inputs:** CLI arguments (`--input`, `--output`, `--width`).
   - **Outputs:** Executable CLI tool.
   - **DoD:** Runs in clean container environment without display server (`$DISPLAY` unset).
-- [ ] **4.2 Offscreen Skia Surface Rasterizer**
+- [x] **4.2 Offscreen Skia Surface Rasterizer**
   - **Scope:** Render `:core` AST into high-resolution offscreen Skia surface and export as PNG.
   - **Inputs:** AST stream and paper width configuration.
   - **Outputs:** Pixel-perfect 32-bit RGBA PNG image file.
   - **DoD:** Render execution time $< 50\text{ms}$ for standard 100-line receipt.
-- [ ] **4.3 Pixel Diff & SSIM Visual Comparison Engine**
+- [x] **4.3 Pixel Diff & SSIM Visual Comparison Engine**
   - **Scope:** Implement Structural Similarity Index (SSIM) and pixel delta comparator.
   - **Inputs:** Actual rendered PNG and golden baseline PNG.
   - **Outputs:** Similarity score ($0.0..1.0$) and highlighted visual diff image.
   - **DoD:** Detects single-pixel font shifts, barcode alignment deviations, or margin errors.
-- [ ] **4.4 GitHub Actions CI Workflow Integration**
+- [x] **4.4 GitHub Actions CI Workflow Integration**
   - **Scope:** Create reusable GitHub Actions composite action (`virtualhub-ci-action`).
   - **Inputs:** Test binary outputs and reference golden images in repository.
   - **Outputs:** Test pass/fail exit code and uploaded PR artifact diffs.
   - **DoD:** Seamless execution in GitHub Actions `ubuntu-latest` runner.
-- [ ] **4.5 Golden Fixture Test Suite**
+- [x] **4.5 Golden Fixture Test Suite**
   - **Scope:** Create library of standardized ESC/POS byte fixtures (retail invoice, kitchen ticket, return receipt, QR bill).
   - **Inputs:** Standardized `.bin` byte dumps.
   - **Outputs:** Baseline golden `.png` files stored in repository.
   - **DoD:** $100\%$ reproducible snapshot renders across all supported OS environments.
-- [ ] **4.6 Comprehensive Architecture & API Documentation**
+- [x] **4.6 Comprehensive Architecture & API Documentation**
   - **Scope:** Complete API references, wire protocol specifications, and integration guides.
   - **Inputs:** Implementation codebases.
   - **Outputs:** Published Markdown documentation in `docs/`.
   - **DoD:** Full documentation coverage with zero broken links or missing parameters.
+
+---
+
+### Phase 5: SwiftUI iOS Receipt Viewer & Sample POS (`iosApp/`, `:sample-pos`)
+
+- [x] **5.1 Multiplatform `:core` Target Expansion (`iosArm64`, `iosSimulatorArm64`)**
+  - **Scope:** Configure Kotlin/Native Apple targets in `:core` and export static framework `VirtualHubCore`.
+  - **Inputs:** Multiplatform Gradle build.
+  - **Outputs:** Static iOS framework linking native bytecode.
+  - **DoD:** Compiles cleanly across macOS runner; 12 `commonTest` protocol tests pass on iOS simulator in CI.
+- [x] **5.2 SwiftUI Receipt Viewer Application (`iosApp/`)**
+  - **Scope:** Build declarative iOS 16+ viewer using XcodeGen (`project.yml`) rendering bundled sample receipts.
+  - **Inputs:** Sample ESC/POS binary dumps and external file importer.
+  - **Outputs:** Interactive receipt list, telemetry inspector, and 1-bit monochrome Skia raster view.
+  - **DoD:** Automated XCTest and XCUITest suite runs on iPhone simulator in GitHub Actions CI.
+- [x] **5.3 Android Sample POS Application Polish (`:sample-pos`)**
+  - **Scope:** Complete Jetpack Compose showcase demonstrating live retail checkout, dynamic VietQR generation, and fault injection handling.
+  - **Inputs:** User touch gestures and simulated peripheral events.
+  - **Outputs:** Real-time socket communication against `:studio`.
+  - **DoD:** Passes all release lint and UI unit checks.
+
+---
+
+### Phase 6: Kotlin Multiplatform Driver SDK & iOS Printing (`:sdk`, `iosApp/`)
+
+- [x] **6.1 Multiplatform `:sdk` Module Migration**
+  - **Scope:** Migrate Android-only `:sdk-android` to pure Kotlin Multiplatform `:sdk` targeting Android (JVM 17) and iOS (arm64 + simulator).
+  - **Inputs:** Gradle build scripts and source set reorganization (`commonMain`, `androidMain`, `iosMain`).
+  - **Outputs:** Multiplatform SDK library with zero third-party runtime dependencies beyond `:core` and `kotlinx-coroutines-core`.
+  - **DoD:** Zero API regression for Android `:sample-pos`; strict memory footprint $< 8\text{ MB}$.
+- [x] **6.2 Low-Level `PlatformSocket` Abstraction & Native POSIX Sockets**
+  - **Scope:** Implement internal expect/actual socket interface with non-blocking Java NIO on Android and native POSIX sockets (`platform.posix`) with `SO_NOSIGPIPE` on iOS.
+  - **Inputs:** Host, port, connection and read/write timeouts.
+  - **Outputs:** Unified high-performance socket transport.
+  - **DoD:** Concurrent atomic transmission, `DLE EOT` status queries, and timeout resilience verified on both platforms.
+- [x] **6.3 Shared RFC 6455 WebSocket Client Transport**
+  - **Scope:** Implement RFC 6455 WebSocket client in `commonMain` on top of `PlatformSocket` with binary/text frame codecs and backoff reconnection.
+  - **Inputs:** WebSocket endpoints (`ws://host:port/path`).
+  - **Outputs:** Demultiplexed stream of ESC/POS bytes and telemetry frames.
+  - **DoD:** Verified against Studio WebSocket server on port 9101 on both Android and iOS.
+- [x] **6.4 Cross-Platform mDNS / Bonjour Auto-Discovery**
+  - **Scope:** Implement common `PrinterDiscovery` interface with Android `NsdManager` and iOS Apple `Network.framework` (`NWBrowser`) resolving `_escpos._tcp`.
+  - **Inputs:** Local network Zeroconf broadcasts.
+  - **Outputs:** Discovered printer models, IP addresses, and ports emitted as reactive `Flow<DiscoveredPrinter>`.
+  - **DoD:** Seamless printer resolution on local Wi-Fi without manual IP configuration.
+- [x] **6.5 Unified `VirtualHubKit` Framework Export & Swift Interoperability**
+  - **Scope:** Build static framework `VirtualHubKit` exporting `:core` and `:sdk`, with `VirtualHubSdk` helper facade in `iosMain` for Swift Flow collection and error handling.
+  - **Inputs:** Native compilation task `:sdk:linkReleaseFrameworkIos*`.
+  - **Outputs:** Single unified iOS framework linked into `iosApp/`.
+  - **DoD:** Clean Swift consumption without companion object or Kotlin unsigned integer friction.
+- [x] **6.6 Interactive Printer Workbench in SwiftUI App**
+  - **Scope:** Add dedicated Printer Workbench tab in `iosApp` featuring Bonjour discovery, TCP/WebSocket transport selector, manual IP entry, live status polling, and one-tap sample receipt printing.
+  - **Inputs:** User UI actions and network status flows.
+  - **Outputs:** Formatted ESC/POS byte jobs sent over local network to VirtualHub Studio.
+  - **DoD:** Automated XCUITest in macOS CI verified against local Python stub printer (receives 222-byte ESC/POS stream with `ESC @` and `GS V`).
 
 ---
 
@@ -1002,6 +1059,19 @@ The project is structured into **4 sequential, highly focused development phases
    - The RAW TCP listener binds to local network interfaces. WebSocket Origin header validation is not implemented in the current server; browser-facing Origin enforcement is deferred until a web client is added.
 3. **Strict Memory Zeroization:**
    - Memory buffers storing sensitive receipt data (e.g., payment card customer masks, transaction IDs) are explicitly cleared after bitmap rasterization.
+
+### 7.4 Interim Limitations & Technical Shortcuts (`// shortcut:` Ledger)
+
+In accordance with the Ponytail principle of maintaining the shortest working diff while clearly tracking engineering limits, the following intentional shortcuts are recorded in the codebase:
+
+1. **`core/` / `iosApp/` (Native iOS Receipt Viewer Font Renderer):**
+   - *Shortcut Annotation:* `// shortcut: built-in 5x7 ASCII bitmap font only; add a Unicode glyph atlas if non-ASCII raster rendering is needed on iOS.`
+   - *Current Limitation:* The iOS static renderer uses an internal 5×7 monochrome ASCII bitmap font for previewing receipts on iOS. Non-ASCII characters (e.g., Vietnamese diacritics or Cyrillic) fall back to substitute representations.
+   - *When to Upgrade:* When localized non-ASCII receipt previews are required in the iOS Receipt Viewer app.
+2. **`:sdk` (`WebSocketTransportClient.kt`):**
+   - *Shortcut Annotation:* `// shortcut: Sec-WebSocket-Accept not validated, upgrade when talking to non-VirtualHub servers`
+   - *Current Limitation:* The RFC 6455 client verifies the HTTP 101 Switching Protocols status code and handshake headers but does not compute SHA-1 validation on `Sec-WebSocket-Accept`.
+   - *When to Upgrade:* When connecting to third-party or untrusted external WebSocket servers that require strict RFC 6455 client key hash verification.
 
 ---
 

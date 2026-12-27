@@ -56,7 +56,7 @@ BrowserStack App Live runs on remote cloud devices in remote data centers. Becau
 
 ## Build in CI
 
-The `ios-app` GitHub Actions job builds the `VirtualHubCore` static framework with Gradle, generates the Xcode project with XcodeGen from `project.yml`, and runs unit and UI tests on an iPhone simulator. The app is built and archived without signing.
+The `ios-app` GitHub Actions job builds the `VirtualHubKit` static framework with Gradle, generates the Xcode project with XcodeGen from `project.yml`, and runs unit and UI tests on an iPhone simulator. The app is built and archived without signing.
 
 1. Open the VirtualHub repository Actions page.
 2. Select a green workflow run.
