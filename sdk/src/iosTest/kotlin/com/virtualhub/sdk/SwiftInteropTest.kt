@@ -36,4 +36,15 @@ class SwiftInteropTest {
 
         assertTrue(builder.build().isNotEmpty())
     }
+
+    @Test
+    fun virtualHubSdkCreatesBuilderAndChecksState() {
+        val builder = com.virtualhub.sdk.interop.VirtualHubSdk.createReceiptBuilder(80, 203)
+        builder.initialize().textLine("From Sdk")
+        assertTrue(builder.build().isNotEmpty())
+
+        val connected = com.virtualhub.sdk.api.ConnectionState.Connected("127.0.0.1", 9100)
+        assertTrue(com.virtualhub.sdk.interop.VirtualHubSdk.isConnected(connected))
+        assertFalse(com.virtualhub.sdk.interop.VirtualHubSdk.isDisconnected(connected))
+    }
 }

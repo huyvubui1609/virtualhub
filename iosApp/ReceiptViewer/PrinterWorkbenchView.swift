@@ -22,7 +22,7 @@ final class PrinterWorkbenchModel: ObservableObject {
         printers.removeAll()
         discoveryStatus = "Searching for printers..."
         let discovery = IosPrinterDiscovery()
-        discoveryWatch = discovery.watch { [weak self] printer in
+        discoveryWatch = VirtualHubSdk.shared.watchDiscovery(discovery: discovery) { [weak self] printer in
             guard let self else { return }
             if !self.printers.contains(where: { $0.host == printer.host && $0.port == printer.port }) {
                 self.printers.append(printer)
@@ -64,12 +64,12 @@ final class PrinterWorkbenchModel: ObservableObject {
             tcpNoDelay: true
         )
         if useWebSocket {
-            printer = VirtualHubPrinter.companion.webSocket(
+            printer = VirtualHubSdk.shared.createWebSocketPrinter(
                 url: "ws://\(host):\(portNumber)/",
                 options: options
             )
         } else {
-            printer = VirtualHubPrinter.companion.tcp(
+            printer = VirtualHubSdk.shared.createTcpPrinter(
                 host: host,
                 port: Int32(portNumber),
                 options: options
@@ -92,7 +92,7 @@ final class PrinterWorkbenchModel: ObservableObject {
             return
         }
         setMessage("Printing sample...", error: false)
-        let builder = createReceiptBuilder(paperWidthMm: 80, dpi: 203)
+        let builder = VirtualHubSdk.shared.createReceiptBuilder(paperWidthMm: 80, dpi: 203)
         _ = builder.initialize()
         _ = builder.align(alignment: Alignment.center)
         let style = TextStyle.companion.DEFAULT
@@ -108,11 +108,12 @@ final class PrinterWorkbenchModel: ObservableObject {
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let result = try await printer.printReceipt(builder: builder)
-                if let success = result as? PrintResultSuccess {
-                    self.setMessage("Print successful: \(success.bytesSent) bytes.", error: false)
-                } else if let failure = result as? PrintResultFailure {
-                    self.setMessage("Print failed: \(failure.error.localizedDescription)", error: true)
+                let result = try await VirtualHubSdk.shared.print(printer: printer, builder: builder)
+                if VirtualHubSdk.shared.isSuccess(result: result) {
+                    let bytes = VirtualHubSdk.shared.getBytesSent(result: result)
+                    self.setMessage("Print successful: \(bytes) bytes.", error: false)
+                } else if let failure = VirtualHubSdk.shared.getFailureError(result: result) {
+                    self.setMessage("Print failed: \(failure.localizedDescription)", error: true)
                 }
             } catch {
                 self.setMessage("Print failed: disconnected or unreachable.", error: true)
@@ -144,23 +145,23 @@ final class PrinterWorkbenchModel: ObservableObject {
 
     private func observePrinter() {
         guard let printer else { return }
-        connectionWatch = printer.connectionState.watch { [weak self] state in
+        connectionWatch = VirtualHubSdk.shared.watchConnectionState(printer: printer) { [weak self] state in
             guard let self else { return }
-            if state is ConnectionStateConnected {
+            if VirtualHubSdk.shared.isConnected(state: state) {
                 self.connectionText = "Connected"
                 self.setMessage("Connected to printer.", error: false)
-            } else if state is ConnectionStateConnecting {
+            } else if VirtualHubSdk.shared.isConnecting(state: state) {
                 self.connectionText = "Connecting"
-            } else if state is ConnectionStateReconnecting {
+            } else if VirtualHubSdk.shared.isReconnecting(state: state) {
                 self.connectionText = "Reconnecting"
-            } else if let error = state as? ConnectionStateError {
+            } else if let error = VirtualHubSdk.shared.getErrorCause(state: state) {
                 self.connectionText = "Connection error"
-                self.setMessage("Unable to reach host. \(error.cause.localizedDescription)", error: true)
+                self.setMessage("Unable to reach host. \(error.localizedDescription)", error: true)
             } else {
                 self.connectionText = "Disconnected"
             }
         }
-        statusWatch = printer.printerStatus.watch { [weak self] status in
+        statusWatch = VirtualHubSdk.shared.watchPrinterStatus(printer: printer) { [weak self] status in
             guard let self else { return }
             self.hardwareText = "Paper: \(status.paperOut ? "out" : status.paperNearEnd ? "low" : "ready") | Cover: \(status.coverOpen ? "open" : "closed") | Drawer: \(status.drawerOpen ? "open" : "closed")"
         }
