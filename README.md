@@ -26,7 +26,7 @@ Engineering software for physical POS peripherals such as thermal receipt printe
 - **Universal Driver SDK (`:sdk`):** A zero-dependency, pure Kotlin Multiplatform driver library targeting Android (API 24+) and iOS (via `VirtualHubKit` static framework) with a fluent `ReceiptBuilder` DSL, Channel-based atomic command serialization, non-blocking socket transport (Java NIO on Android, native POSIX sockets on iOS), WebSocket transport, and Zeroconf/Bonjour auto-discovery.
 - **iOS Receipt Viewer (`iosApp/`):** A SwiftUI app that renders bundled ESC/POS samples and local `.bin` files through the shared Kotlin Multiplatform `:core` engine.
 - **Headless Visual Regression CLI (`:cli-ci`):** A standalone headless command-line runner that decodes raw ESC/POS byte dumps, renders offscreen Skia receipt images, and enforces automated **Structural Similarity Index Measure (SSIM)** pixel gates in cloud CI/CD pipelines.
-- **Sample POS Showcase App (`:sample-pos`):** A Jetpack Compose Android POS application demonstrating retail workflows, dynamic VietQR generation, itemized carts, and live hardware fault monitoring.
+- **Sample POS Showcase App (`:sample-pos`):** A Jetpack Compose Android POS application demonstrating retail workflows, dynamic VietQR generation, itemized carts, and live hardware fault monitoring ([Download sample APK](https://github.com/huyvubui1609/virtualhub/releases/download/v0.6.0/virtualhub-sample-pos-v0.6.0.apk)).
 
 ---
 
