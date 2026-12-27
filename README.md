@@ -23,7 +23,7 @@ Engineering software for physical POS peripherals such as thermal receipt printe
 ### VirtualHub Features
 **VirtualHub** (`VIRTUALHUB-CORE-V1`) provides software peripherals for development and testing:
 - **Virtual Peripheral Studio (`:studio`):** A Compose Desktop (JVM) emulator with a 2D thermal paper roll canvas (58mm/80mm at 203 DPI), Java NIO TCP (`:9100`), WebSocket (`:9101`), Zeroconf mDNS discovery, and mechanical audio playback. The web build is not implemented.
-- **Universal Android Driver SDK (`:sdk-android`):** A zero-dependency, pure Kotlin driver library (Android API 24+) with a fluent `ReceiptBuilder` DSL, Channel-based atomic command serialization, non-blocking Java NIO socket transport, and mDNS auto-discovery.
+- **Universal Driver SDK (`:sdk`):** A zero-dependency, pure Kotlin Multiplatform driver library targeting Android (API 24+) and iOS (via `VirtualHubKit` static framework) with a fluent `ReceiptBuilder` DSL, Channel-based atomic command serialization, non-blocking socket transport (Java NIO on Android, native POSIX sockets on iOS), WebSocket transport, and Zeroconf/Bonjour auto-discovery.
 - **iOS Receipt Viewer (`iosApp/`):** A SwiftUI app that renders bundled ESC/POS samples and local `.bin` files through the shared Kotlin Multiplatform `:core` engine.
 - **Headless Visual Regression CLI (`:cli-ci`):** A standalone headless command-line runner that decodes raw ESC/POS byte dumps, renders offscreen Skia receipt images, and enforces automated **Structural Similarity Index Measure (SSIM)** pixel gates in cloud CI/CD pipelines.
 - **Sample POS Showcase App (`:sample-pos`):** A Jetpack Compose Android POS application demonstrating retail workflows, dynamic VietQR generation, itemized carts, and live hardware fault monitoring.
@@ -35,16 +35,18 @@ Engineering software for physical POS peripherals such as thermal receipt printe
 | Platform | Implementation | Verification |
 | :--- | :--- | :--- |
 | Desktop JVM | Compose Desktop `:studio` | Local builds and CI |
-| Android | `:sdk-android` and Jetpack Compose `:sample-pos` | Android JVM builds and CI |
-| iOS | SwiftUI Receipt Viewer in `iosApp/` with shared `:core` | Unit and UI tests on iPhone simulator in CI; launch and receipt rendering checked manually on a real iPhone via BrowserStack App Live (build `03dbdd1`) |
+| Android | `:sdk` and Jetpack Compose `:sample-pos` | Android JVM builds and CI |
+| iOS | SwiftUI Receipt Viewer & Printer Workbench in `iosApp/` with shared `:core` and `:sdk` (`VirtualHubKit`) | Unit and UI tests on iPhone simulator in CI with local stub printer; manual verification on real iPhone via Sideloadly |
 
 The shared `:core` targets Kotlin/JVM and iOS (arm64 and simulator). Android uses the JVM target.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/ios/receipt-list.png" alt="iOS Receipt Viewer sample list" width="260"><br><sub>Sample list</sub></td>
-    <td width="24"></td>
-    <td align="center"><img src="docs/ios/rendered-receipt-58mm.png" alt="iOS Receipt Viewer rendered 58 mm receipt" width="260"><br><sub>Rendered 58 mm receipt</sub></td>
+    <td align="center"><img src="docs/ios/receipt-list.png" alt="iOS Receipt Viewer sample list" width="220"><br><sub>Sample list</sub></td>
+    <td width="16"></td>
+    <td align="center"><img src="docs/ios/rendered-receipt-58mm.png" alt="iOS Receipt Viewer rendered 58 mm receipt" width="220"><br><sub>Rendered 58 mm receipt</sub></td>
+    <td width="16"></td>
+    <td align="center"><img src="docs/ios/print-workbench.png" alt="iOS Printer Workbench live printing" width="220"><br><sub>Printer Workbench</sub></td>
   </tr>
 </table>
 
@@ -82,7 +84,7 @@ VirtualHub is designed as a high-cohesion, low-coupling monorepo strictly isolat
 flowchart TB
     subgraph ClientSpace["Client Layer (Android POS Application)"]
         POSApp["Retail / POS App Logic (:sample-pos)"]
-        subgraph AndroidSDK[":sdk-android (Pure Kotlin SDK)"]
+        subgraph AndroidSDK[":sdk (Pure Kotlin Multiplatform SDK)"]
             FluentDSL["Fluent Builder API (ReceiptBuilder)"]
             CommandQueue["Thread-Safe Command Actor (Channel + Mutex)"]
             ByteSerializer["Packet Framing & Endianness Serializer"]
@@ -159,7 +161,7 @@ flowchart TB
 | :--- | :--- | :--- |
 | **`:core`** | **Kotlin Multiplatform:** JVM, Android (via JVM), iOS (arm64 + simulator) | Protocol parsing engine. Contains the deterministic octet-by-octet streaming Finite State Machine (`BytecodeFsm`), AST node generation, 1-bit monochrome rasterizer, 1D/2D barcode encoders (Code128, EAN-13, QR Code Model 2), and out-of-band telemetry (`DLE EOT`). Zero GUI, zero network. |
 | **`:studio`** | **Compose Desktop** (JVM) | Real-time hardware emulation workbench. Runs a non-blocking Java NIO TCP Server (`9100`), RFC 6455 WebSocket Server (`9101`), jMDNS Zeroconf service broadcaster (`_escpos._tcp.local`), Skiko 2D continuous thermal roll canvas at 60 FPS, and low-latency mechanical audio pipeline (`cutter_mechanical.wav`, `solenoid_kick.wav`). A web build is not implemented. |
-| **`:sdk-android`** | **Android Native** (API 24+) | Zero-dependency, pure Kotlin peripheral driver client. Provides a fluent `ReceiptBuilder` DSL, Coroutine Channel Actor with Mutex locking to eliminate interleaved byte corruption, Java NIO socket transport with automatic reconnection, and Android `NsdManager` mDNS discovery. |
+| **`:sdk`** | **Kotlin Multiplatform:** Android Native (API 24+) & iOS (`VirtualHubKit`) | Zero-dependency peripheral driver client. Provides a fluent `ReceiptBuilder` DSL, Coroutine Channel Actor with Mutex locking to eliminate interleaved byte corruption, non-blocking socket transport (Java NIO on Android, native POSIX sockets on iOS), WebSocket transport, and mDNS / Bonjour discovery (`NsdManager` / `NWBrowser`). |
 | **`iosApp/`** | **SwiftUI** (iOS 16+) | Receipt Viewer app that converts ESC/POS fixtures and imported files into a rendered receipt using the shared `:core` engine. |
 | **`:cli-ci`** | **Headless JVM Executable** | Standalone command-line visual regression runner. Consumes raw ESC/POS byte streams from stdin or disk, renders offscreen Skiko surfaces to PNG, and executes SSIM pixel diffs to guard against UI regressions in CI. |
 | **`:sample-pos`** | **Android Mobile / Tablet** (API 24+) | Showcase Coffee Roastery Point-of-Sale app built with Jetpack Compose, showcasing mDNS auto-discovery, itemized cart management, dynamic VietQR generation, and live hardware telemetry monitoring. |
@@ -213,18 +215,18 @@ printf '\x1B@\x1Ba\x01\x1BE\x01HELLO VIRTUALHUB!\x1BE\x00\n\x1DVA\x18' | nc 127.
 
 ---
 
-## Android Peripheral Driver SDK (`:sdk-android`)
+## Universal Peripheral Driver SDK (`:sdk`) (Android & iOS)
 
 The VirtualHub Android SDK provides a coroutine-based driver for thermal receipt printers.
 
 ### Gradle Dependency
-Add `:sdk-android` to your Android application module:
+Add `:sdk` to your Android application module:
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(project(":sdk-android"))
+    implementation(project(":sdk"))
     // Or via published artifact:
-    // implementation("com.virtualhub:sdk-android:0.5.0")
+    // implementation("com.virtualhub:sdk:0.6.0")
 }
 ```
 
@@ -336,6 +338,64 @@ class PosReceiptController(private val context: Context) {
         }
 
         printer.close()
+    }
+}
+```
+
+### Swift iOS Example (`VirtualHubKit`)
+On iOS, the SDK is packaged as `VirtualHubKit.framework` (exporting `:core` and `:sdk`). The `VirtualHubSdk` helper provides clean, idiomatic Swift interop without companion object or unsigned type friction:
+
+```swift
+import SwiftUI
+import VirtualHubKit
+
+// 1. Configure client connection options
+let options = ConnectionOptions(
+    connectTimeoutMs: 5_000,
+    writeTimeoutMs: 10_000,
+    readTimeoutMs: 5_000,
+    maxReconnectAttempts: 5,
+    baseReconnectDelayMs: 500,
+    maxReconnectDelayMs: 15_000,
+    keepAlive: true,
+    tcpNoDelay: true
+)
+
+// 2. Instantiate TCP or WebSocket printer
+let printer = VirtualHubSdk.shared.createTcpPrinter(
+    host: "192.168.1.50",
+    port: 9100,
+    options: options
+)
+
+// 3. Observe connection lifecycle & hardware telemetry via reactive flows
+let connectionWatch = VirtualHubSdk.shared.watchConnectionState(printer: printer) { state in
+    if VirtualHubSdk.shared.isConnected(state: state) {
+        print("Printer is ONLINE!")
+    }
+}
+let statusWatch = VirtualHubSdk.shared.watchPrinterStatus(printer: printer) { status in
+    print("Paper out: \(status.paperOut) | Cover open: \(status.coverOpen)")
+}
+
+// 4. Construct receipt using fluent DSL & transmit atomically
+let builder = VirtualHubSdk.shared.createReceiptBuilder(paperWidthMm: 80, dpi: 203)
+_ = builder.initialize()
+_ = builder.align(alignment: Alignment.center)
+_ = builder.textLine(line: "VIRTUAL CAFE", style: TextStyle.companion.DEFAULT)
+_ = builder.textLine(line: "----------------", style: TextStyle.companion.DEFAULT)
+_ = builder.twoColumnRow(left: "Espresso", right: "$3.50", leftStyle: TextStyle.companion.DEFAULT, rightStyle: TextStyle.companion.DEFAULT)
+_ = builder.twoColumnRow(left: "Croissant", right: "$4.25", leftStyle: TextStyle.companion.DEFAULT, rightStyle: TextStyle.companion.DEFAULT)
+_ = VirtualHubSdk.shared.addHorizontalRule(builder: builder, charString: "-", length: 32)
+_ = builder.twoColumnRow(left: "TOTAL", right: "$7.75", leftStyle: TextStyle.companion.DEFAULT, rightStyle: TextStyle.companion.DEFAULT)
+_ = builder.feed(lines: 2)
+_ = builder.cut(partial: false, feedBeforeCutDots: 24)
+
+Task {
+    let result = try await VirtualHubSdk.shared.print(printer: printer, builder: builder)
+    if VirtualHubSdk.shared.isSuccess(result: result) {
+        let bytes = VirtualHubSdk.shared.getBytesSent(result: result)
+        print("Print successful: \(bytes) bytes transmitted!")
     }
 }
 ```
@@ -510,7 +570,7 @@ powershell -ExecutionPolicy Bypass -File .\tool\pre_commit_check.ps1
 All commits follow the [Conventional Commits](https://www.conventionalcommits.org/) specification:
 - `feat(scope): add support for barcode Code93 symbology`
 - `fix(studio): resolve skia paper cut drop-shadow clipping`
-- `docs(sdk-android): clarify mDNS connection timeout options`
+- `docs(sdk): clarify mDNS connection timeout options`
 - `refactor(core): optimize fsm text buffer byte allocation`
 
 ### Semantic Versioning Milestone Tags

@@ -42,7 +42,7 @@ virtualhub/
 │   │       ├── drawer/           # Cash Drawer Solenoid & Sensor Simulation Controller
 │   │       └── ui/               # Compose Desktop Studio Dashboard (Dark Obsidian Workbench)
 │   └── src/jvmMain/resources/audio/ # PCM WAV Audio Samples (cutter_cut.wav, solenoid_kick.wav)
-├── sdk-android/                  # Pure Kotlin Android Peripheral Driver SDK
+├── sdk/                          # Pure Kotlin Multiplatform Peripheral Driver SDK (Android + iOS)
 │   ├── src/main/kotlin/
 │   │   └── com/virtualhub/sdk/
 │   │       ├── api/              # Public Fluent Builder DSL (VirtualHubPrinter, ReceiptBuilder)
@@ -69,7 +69,7 @@ virtualhub/
 flowchart TB
     subgraph ClientSpace["Client Layer (Android POS Application)"]
         POSApp["Retail / POS App Logic"]
-        subgraph AndroidSDK[":sdk-android (Pure Kotlin SDK)"]
+        subgraph AndroidSDK[":sdk (Pure Kotlin Multiplatform SDK)"]
             FluentDSL["Fluent Builder API (VirtualHubPrinter)"]
             CommandQueue["Thread-Safe Command Actor (Channel + Mutex)"]
             ByteSerializer["Packet Framing & Endianness Serializer"]
@@ -425,7 +425,7 @@ graph TD
             NetServers["TCP 9100 / WebSocket 9101 Server"]
         end
 
-        subgraph AndroidSubsystem[":sdk-android"]
+        subgraph AndroidSubsystem[":sdk"]
             ClientDSL["Kotlin Fluent Builder DSL"]
             ChannelActor["Coroutine Mutex & Channel Actor"]
             PacketSerializer["Binary Packet Framing & Serialization"]
@@ -484,12 +484,18 @@ graph TD
   - Updates the internal hardware latch state: `drawerOpen = true`.
   - Reflects state in `DLE EOT 1` status responses until manually or programmatically pushed closed.
 
-### 3.3 `:sdk-android` Pure Kotlin Driver SDK
-- **Design Philosophy:** Pure, lean Kotlin with zero external bloat. Built strictly upon `kotlinx-coroutines-core` and standard Android Java NIO.
-- **Layer 1: Public Fluent Builder DSL:** High-level, ergonomic, type-safe builder syntax for composing multi-line receipts.
-- **Layer 2: Thread-Safe Command Actor:** Uses a Kotlin `Channel<PrintCommand>` and `Mutex` ensuring that multiple background threads (e.g., checkout coroutine, order printer coroutine) cannot interleave bytes on the wire.
-- **Layer 3: Protocol Framing & Byte Serializer:** Encodes strings into specified codepages (e.g., Windows-1258 for Vietnamese, PC437 for ASCII) and formats `GS v 0` bitmap packets with Little-Endian headers.
-- **Layer 4: Transport Client:** Non-blocking `SocketChannel` managing connect, write, read, and exponential backoff retry cycles.
+### 3.3 `:sdk` Pure Kotlin Multiplatform Driver SDK
+- **Design Philosophy:** Pure, lean Kotlin Multiplatform with zero external runtime dependencies beyond `:core` and `kotlinx-coroutines-core`.
+- **Target Platforms:** Android Native (API 24+) and iOS (via static `VirtualHubKit.framework`).
+- **Layer 1: Public Fluent Builder DSL:** High-level, ergonomic, type-safe builder syntax for composing multi-line receipts (`ReceiptBuilder`).
+- **Layer 2: Thread-Safe Command Actor:** Uses a Kotlin `Channel<PrintCommand>` and `Mutex` ensuring that multiple background threads or coroutines cannot interleave bytes on the wire.
+- **Layer 3: Protocol Framing & Byte Serializer:** Encodes strings into specified codepages and formats raster bitmap packets with Little-Endian headers.
+- **Layer 4: PlatformSocket Abstraction & Transports:**
+  - `PlatformSocket` interface with expect/actual implementations: Java NIO `SocketChannel` on Android/JVM and native POSIX non-blocking sockets (`CFStream` / BSD sockets) on iOS.
+  - Shared RFC 6455 WebSocket client transport across Android and iOS.
+  - Automatic reconnection with exponential backoff and jitter.
+- **Layer 5: Network Discovery:** Android `NsdManager` on Android, Apple `Network.framework` (`NWBrowser`) for Bonjour on iOS.
+- **Layer 6: Swift Interoperability (`VirtualHubKit`):** Static framework export of `:core` and `:sdk` with Swift-friendly helper `VirtualHubSdk` for reactive Flow observation and error handling without Kotlin companion/unsigned friction.
 
 ### 3.4 `:cli-ci` Headless Visual Regression Runner
 - **Command-Line Interface:**
@@ -509,7 +515,7 @@ graph TD
 
 ### 4.1 Kotlin Driver SDK Public API Interface
 
-The public API for `:sdk-android` MUST strictly adhere to the following contract:
+The public API for `:sdk` MUST strictly adhere to the following contract:
 
 ```kotlin
 package com.virtualhub.sdk.api
@@ -893,7 +899,7 @@ The project is structured into **4 sequential, highly focused development phases
 
 ---
 
-### Phase 3: Android Peripheral Driver SDK (`:sdk-android`)
+### Phase 3: Peripheral Driver SDK (`:sdk`) & Multiplatform Expansion
 
 - [ ] **3.1 High-Level Fluent Builder DSL Implementation**
   - **Scope:** Create `ReceiptBuilder` Kotlin DSL with complete formatting methods.
@@ -1001,4 +1007,4 @@ The project is structured into **4 sequential, highly focused development phases
 
 ## 8. Summary & Architectural Sign-Off
 
-This document serves as the **definitive engineering specification** for the VirtualHub project. Implementation code across `:core`, `:studio`, `:sdk-android`, and `:cli-ci` must strictly comply with the contracts, state machine definitions, and architectural boundaries defined herein.
+This document serves as the **definitive engineering specification** for the VirtualHub project. Implementation code across `:core`, `:studio`, `:sdk`, and `:cli-ci` must strictly comply with the contracts, state machine definitions, and architectural boundaries defined herein.

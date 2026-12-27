@@ -21,9 +21,9 @@
    - All multi-byte length fields (such as raster image headers in `GS v 0` and 2D QR Code parameters in `GS ( k`) must strictly follow **Little-Endian (LSB first)** arithmetic:
      $$\text{Length} = pL + (pH \times 256)$$
    - Out-of-band commands like Real-time Status Transmission (`DLE EOT n`) must be intercepted and answered in $< 2\text{ms}$, bypassing print render queues.
-4. **Zero-Dependency & Lean Android SDK (`:sdk-android`):**
-   - The Android driver SDK must be built strictly upon pure Kotlin standard library, `kotlinx-coroutines-core`, and Android Java NIO (`SocketChannel`).
-   - Third-party HTTP/network libraries (OkHttp, Retrofit, Netty) are strictly prohibited in `:sdk-android` to keep the active heap footprint $< 8\text{ MB}$.
+4. **Zero-Dependency & Lean Driver SDK (`:sdk`) (Android & iOS):**
+   - The driver SDK must be built strictly upon pure Kotlin standard library, `kotlinx-coroutines-core`, Android Java NIO (`SocketChannel`), and native iOS POSIX sockets (`PlatformSocket`).
+   - Third-party HTTP/network libraries (OkHttp, Retrofit, Netty) are strictly prohibited in `:sdk` to keep the active heap footprint $< 8\text{ MB}$.
 5. **Atomic Command Actor & Concurrency Protection:**
    - Prevent interleaved byte corruption on the wire: when multiple background coroutines or threads initiate print jobs concurrently, the SDK must serialize transmission through an atomic command queue (`Channel<PrintJob>` + `Mutex`).
 6. **Continuous Skia 2D Rendering & Multimodal Sensory Feedback (`:studio`):**
@@ -96,7 +96,7 @@ All UI design and implementation across the VirtualHub Studio (Compose Desktop o
 | :--- | :--- | :--- |
 | **`:core`** | **Protocol Engine** | Kotlin Multiplatform: JVM, Android (via JVM), iOS (arm64 + simulator). Streaming FSM, AST generation, 1-bit monochrome rasterizer, codepage engine. Zero GUI, zero network. Shared across Studio, Android SDK, CLI, and iOS Receipt Viewer. |
 | **`:studio` (Desktop)** | **Hardware Emulator** | Compose Desktop (JVM / Skiko; developed on Windows). Non-blocking Java NIO RAW TCP Socket (:9100), WebSocket (:9101), mDNS broadcaster (`_escpos._tcp.local`), mechanical audio synthesizer, cash drawer simulator. |
-| **`:sdk-android`** | **Universal Driver SDK** | Pure Kotlin Android library (Android API 24+). Fluent Builder DSL, Channel-based atomic serialization, Java NIO non-blocking TCP transport, mDNS resolver (`NsdManager`). |
+| **`:sdk`** | **Universal Driver SDK** | Kotlin Multiplatform: Android (API 24+) and iOS (arm64 + simulator via `VirtualHubKit`). Fluent Builder DSL, Channel-based atomic serialization, non-blocking TCP (Java NIO / POSIX Sockets), WebSocket transport, and Zeroconf/Bonjour discovery (`NsdManager` / `NWBrowser`). |
 | **`iosApp/`** | **Receipt Viewer** | SwiftUI app (iOS 16+) built from XcodeGen project metadata. Uses the static `VirtualHubCore` framework and runs unit/UI tests on iPhone simulators in CI. |
 | **`:cli-ci`** | **Headless Regression Runner** | Standalone Headless Kotlin/JVM CLI executable. Consumes ESC/POS byte dumps from stdin/file, renders offscreen Skiko surface to PNG, executes SSIM pixel diff. |
 
@@ -126,7 +126,7 @@ virtualhub/
 │   │       ├── drawer/           # Cash Drawer Solenoid & Sensor Simulation Controller
 │   │       └── ui/               # Compose Desktop Studio Dashboard (Dark Obsidian Workbench)
 │   └── src/jvmMain/resources/audio/ # PCM WAV Audio Samples (cutter_cut.wav, solenoid_kick.wav)
-├── sdk-android/                  # Pure Kotlin Android Peripheral Driver SDK (:aar)
+├── sdk/                          # Pure Kotlin Multiplatform Driver SDK (Android + iOS)
 │   ├── src/main/kotlin/
 │   │   └── com/virtualhub/sdk/
 │   │       ├── api/              # Public Fluent Builder DSL (VirtualHubPrinter, ReceiptBuilder)
@@ -187,7 +187,7 @@ This project leverages both **CodeGraph** (micro/symbol-level code exploration) 
 Before signing off on any code change or finishing a task, execute the relevant quality gates:
 
 ```powershell
-# Compile and execute unit tests across all modules (:core, :studio, :sdk-android, :cli-ci)
+# Compile and execute unit tests across all modules (:core, :studio, :sdk, :cli-ci)
 ./gradlew test
 
 # Run static analysis and lint checks
@@ -206,7 +206,7 @@ Since VirtualHub is maintained as a focused solo project, reject complex GitFlow
    - Use clear conventional commit messages:
      - `feat(core): implement streaming esc/pos bytecode fsm`
      - `feat(studio): add skia continuous thermal paper roll canvas`
-     - `feat(sdk-android): implement atomic command channel actor`
+     - `feat(sdk): implement atomic command channel actor`
      - `fix(transport): resolve tcp ring buffer packet fragmentation`
 2. **Spike Branches for High-Risk Exploration:**
    - When attempting volatile research (e.g., complex QR rasterization algorithms or experimental TCP socket ring buffer accumulator), branch off:
@@ -253,10 +253,10 @@ AI Agents working on VirtualHub must proactively leverage the installed toolset:
 ### A. Kotlin & Gradle Multiplatform Build Tools
 - **Static Analysis & Mechanical Fixes:** Use `gradlew check`, `ktlint`, and Android Lint to identify and resolve issues before committing.
 - **Multiplatform Testing:** Use `./gradlew test` and `./gradlew :core:allTests` for cross-platform protocol verification.
-- **Architecture Best Practices:** Follow clean modular architecture isolating `:core` (pure protocol, zero UI/network), `:sdk-android` (driver client), and `:studio` (CMP UI & socket server).
+- **Architecture Best Practices:** Follow clean modular architecture isolating `:core` (pure protocol, zero UI/network), `:sdk` (driver client), and `:studio` (CMP UI & socket server).
 
 ### B. Android Device Hub & Tools (`android-cli-plugin`)
-- **SDK Verification:** Use `android-cli` and `android-device-hub` to run and inspect Android test apps using `:sdk-android` against the virtual printer studio, test orientation changes, network switches, and inspect UI logs.
+- **SDK Verification:** Use `android-cli` and `android-device-hub` to run and inspect Android test apps using `:sdk` against the virtual printer studio, test orientation changes, network switches, and inspect UI logs.
 
 ### C. UI/UX Strategy & Layout Craftsmanship (/ui-ux-pro-max, /hallmark, /impeccable)
 - **`/ui-ux-pro-max`:** Applied when designing the Dark Obsidian Hardware Workbench, ensuring 60 FPS Skia canvas performance and WCAG AA contrast.

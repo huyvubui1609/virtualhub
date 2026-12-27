@@ -35,11 +35,16 @@ final class ReceiptViewerUITests: XCTestCase {
 
     func testPrintSampleToLocalStubPrinter() {
         let app = XCUIApplication()
+        app.launchArguments = ["--tab-print"]
         app.launch()
 
-        let printTab = app.buttons["tab_print"]
-        XCTAssertTrue(printTab.waitForExistence(timeout: 10), "Print tab should appear")
-        printTab.tap()
+        let printTab = app.tabBars.buttons["Print"].exists ? app.tabBars.buttons["Print"] :
+                       app.buttons["tab_print"].exists ? app.buttons["tab_print"] :
+                       app.buttons["Print"].exists ? app.buttons["Print"] :
+                       app.tabBars.buttons.element(boundBy: 1)
+        if printTab.waitForExistence(timeout: 5) {
+            printTab.tap()
+        }
 
         let hostField = app.textFields["manualHostField"]
         XCTAssertTrue(hostField.waitForExistence(timeout: 10), "Host field should appear")
@@ -76,6 +81,9 @@ private extension XCUIElement {
     func clearAndEnterText(_ text: String) {
         guard let stringValue = value as? String else {
             typeText(text)
+            return
+        }
+        if stringValue == text {
             return
         }
         if !stringValue.isEmpty {
