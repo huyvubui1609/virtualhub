@@ -1,6 +1,6 @@
 import Foundation
 import UIKit
-import VirtualHubCore
+import VirtualHubKit
 
 struct SampleReceipt: Identifiable, Hashable {
     let id: String

@@ -155,7 +155,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
-      - run: ./gradlew :core:iosSimulatorArm64Test :sdk:iosSimulatorArm64Test :core:linkReleaseFrameworkIosArm64 --stacktrace
+      - run: ./gradlew :core:iosSimulatorArm64Test :sdk:iosSimulatorArm64Test :core:linkReleaseFrameworkIosArm64 :sdk:linkReleaseFrameworkIosArm64 --stacktrace
       - name: Print iOS Simulator Test Summary
         if: always()
         run: cat core/build/test-results/iosSimulatorArm64Test/TEST-*.xml 2>/dev/null || echo "No iOS test results found"
@@ -174,8 +174,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
 
-      - name: Build VirtualHubCore iOS static frameworks
-        run: ./gradlew :core:linkReleaseFrameworkIosSimulatorArm64 :core:linkReleaseFrameworkIosArm64 --stacktrace
+      - name: Build VirtualHubKit iOS static frameworks
+        run: ./gradlew :sdk:linkReleaseFrameworkIosSimulatorArm64 :sdk:linkReleaseFrameworkIosArm64 --stacktrace
 
       - name: Generate Xcode project with XcodeGen
         run: |
