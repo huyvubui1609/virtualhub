@@ -100,7 +100,7 @@ final class PrinterWorkbenchModel: ObservableObject {
         _ = builder.textLine(line: "----------------", style: style)
         _ = builder.twoColumnRow(left: "Espresso", right: "$3.50", leftStyle: style, rightStyle: style)
         _ = builder.twoColumnRow(left: "Croissant", right: "$4.25", leftStyle: style, rightStyle: style)
-        _ = builder.horizontalRule(char: "-", length: 32)
+        _ = VirtualHubSdk.shared.addHorizontalRule(builder: builder, charString: "-", length: 32)
         _ = builder.twoColumnRow(left: "TOTAL", right: "$7.75", leftStyle: style, rightStyle: style)
         _ = builder.feed(lines: 2)
         _ = builder.cut(partial: false, feedBeforeCutDots: 24)
@@ -113,7 +113,7 @@ final class PrinterWorkbenchModel: ObservableObject {
                     let bytes = VirtualHubSdk.shared.getBytesSent(result: result)
                     self.setMessage("Print successful: \(bytes) bytes.", error: false)
                 } else if let failure = VirtualHubSdk.shared.getFailureError(result: result) {
-                    self.setMessage("Print failed: \(failure.localizedDescription)", error: true)
+                    self.setMessage("Print failed: \(VirtualHubSdk.shared.getErrorMessage(throwable: failure))", error: true)
                 }
             } catch {
                 self.setMessage("Print failed: disconnected or unreachable.", error: true)
@@ -156,7 +156,7 @@ final class PrinterWorkbenchModel: ObservableObject {
                 self.connectionText = "Reconnecting"
             } else if let error = VirtualHubSdk.shared.getErrorCause(state: state) {
                 self.connectionText = "Connection error"
-                self.setMessage("Unable to reach host. \(error.localizedDescription)", error: true)
+                self.setMessage("Unable to reach host. \(VirtualHubSdk.shared.getErrorMessage(throwable: error))", error: true)
             } else {
                 self.connectionText = "Disconnected"
             }

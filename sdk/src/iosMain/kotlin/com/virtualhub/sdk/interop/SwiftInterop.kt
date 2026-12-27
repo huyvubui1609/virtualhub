@@ -101,4 +101,13 @@ object VirtualHubSdk {
     fun isSuccess(result: PrintResult): Boolean = result is PrintResult.Success
     fun getBytesSent(result: PrintResult): Int = (result as? PrintResult.Success)?.bytesSent ?: 0
     fun getFailureError(result: PrintResult): Throwable? = (result as? PrintResult.Failure)?.error
+
+    fun getErrorMessage(throwable: Throwable?): String =
+        throwable?.message ?: throwable?.toString() ?: "Unknown error"
+
+    fun addHorizontalRule(
+        builder: ReceiptBuilder,
+        charString: String = "-",
+        length: Int = 32
+    ): ReceiptBuilder = builder.horizontalRule(charString.firstOrNull() ?: '-', length)
 }
