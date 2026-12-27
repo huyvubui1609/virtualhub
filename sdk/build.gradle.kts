@@ -3,6 +3,12 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
 
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+
+tasks.withType<KotlinCompilationTask<*>>().configureEach {
+    compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
+}
+
 android {
     namespace = "com.virtualhub.sdk"
     compileSdk = 34
