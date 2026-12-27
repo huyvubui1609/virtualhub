@@ -36,6 +36,9 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Receipt Viewer discovers and connects to VirtualHub thermal printers on your local network."
+        INFOPLIST_KEY_NSBonjourServices:
+          - "_escpos._tcp"
         OTHER_LDFLAGS:
           - "-framework"
           - "VirtualHubKit"

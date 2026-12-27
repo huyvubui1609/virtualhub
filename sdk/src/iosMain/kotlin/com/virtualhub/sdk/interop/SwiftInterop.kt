@@ -3,6 +3,8 @@ package com.virtualhub.sdk.interop
 import com.virtualhub.sdk.api.PrintResult
 import com.virtualhub.sdk.api.ReceiptBuilder
 import com.virtualhub.sdk.api.VirtualHubPrinter
+import com.virtualhub.sdk.discovery.DiscoveredPrinter
+import com.virtualhub.sdk.discovery.PrinterDiscovery
 import com.virtualhub.sdk.protocol.ReceiptBuilderImpl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,3 +34,11 @@ fun createReceiptBuilder(paperWidthMm: Int = 80, dpi: Int = 203): ReceiptBuilder
 
 suspend fun VirtualHubPrinter.printReceipt(builder: ReceiptBuilder): PrintResult =
     printBytes(builder.build())
+
+fun PrinterDiscovery.watch(onEach: (DiscoveredPrinter) -> Unit): FlowWatchHandle {
+    val scope = CoroutineScope(Dispatchers.Main)
+    val job = scope.launch {
+        discoverPrinters().collect { value -> onEach(value) }
+    }
+    return FlowWatchHandle(job)
+}
