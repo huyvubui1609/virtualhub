@@ -2,8 +2,10 @@ package com.virtualhub.sdk.transport
 
 import com.virtualhub.sdk.api.ConnectionOptions
 import com.virtualhub.sdk.api.ConnectionState
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

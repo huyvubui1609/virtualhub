@@ -98,11 +98,11 @@ private fun resolveHost(service: NSNetService): String? {
             val result = when (family) {
                 AF_INET -> {
                     val source = bytes.plus(4)
-                    inet_ntop(AF_INET, source, buffer, bufferSize.convert())
+                    inet_ntop(AF_INET, source, buffer, bufferSize.toUInt())
                 }
                 AF_INET6 -> {
                     val source = bytes.plus(8)
-                    inet_ntop(AF_INET6, source, buffer, bufferSize.convert())
+                    inet_ntop(AF_INET6, source, buffer, bufferSize.toUInt())
                 }
                 else -> null
             }
@@ -117,7 +117,7 @@ private fun resolveHost(service: NSNetService): String? {
 }
 
 private fun readTxtRecords(service: NSNetService): Map<String, String> {
-    val txtData = service.TXTRecordData ?: return emptyMap()
+    val txtData = service.TXTRecordData() ?: return emptyMap()
     val dictionary = NSNetService.dictionaryFromTXTRecordData(txtData)
     val result = mutableMapOf<String, String>()
 
