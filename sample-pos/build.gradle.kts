@@ -44,7 +44,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
-    implementation(project(":sdk-android"))
+    implementation(project(":sdk"))
 
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)

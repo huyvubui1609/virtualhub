@@ -22,6 +22,7 @@ dependencyResolutionManagement {
 rootProject.name = "virtualhub"
 include(":core")
 include(":studio")
-include(":sdk-android")
+include(":sdk")
+project(":sdk").projectDir = file("sdk")
 include(":cli-ci")
 include(":sample-pos")
