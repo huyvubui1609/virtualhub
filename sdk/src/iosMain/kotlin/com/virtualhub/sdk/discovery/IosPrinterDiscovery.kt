@@ -80,40 +80,35 @@ private class NetServiceDelegate(
 }
 
 private fun resolveHost(service: NSNetService): String? {
-    val addresses = service.addresses ?: return null
+    val addresses = service.addresses ?: return service.hostName?.removeSuffix(".")
     var ipv4: String? = null
     var ipv6: String? = null
 
     for (rawAddress in addresses) {
         val data = rawAddress as? NSData ?: continue
-        val family = memScoped {
-            val address = data.bytes?.reinterpret<ByteVar>() ?: return@memScoped null
-            address.reinterpret<sockaddr>().pointed.sa_family.toInt()
+        val formatted = memScoped {
+            val address = data.bytes?.reinterpret<sockaddr>() ?: return@memScoped null
+            val buffer = allocArray<ByteVar>(NI_MAXHOST)
+            val result = getnameinfo(
+                address,
+                data.length.toUInt(),
+                buffer,
+                NI_MAXHOST.toUInt(),
+                null,
+                0.toUInt(),
+                NI_NUMERICHOST
+            )
+            if (result == 0) buffer.toKString() else null
         } ?: continue
 
-        val formatted = memScoped {
-            val bytes = data.bytes?.reinterpret<ByteVar>() ?: return@memScoped null
-            val bufferSize = if (family == AF_INET) INET_ADDRSTRLEN else INET6_ADDRSTRLEN
-            val buffer = allocArray<ByteVar>(bufferSize)
-            val result = when (family) {
-                AF_INET -> {
-                    val source = bytes.plus(4)
-                    inet_ntop(AF_INET, source, buffer, bufferSize.toUInt())
-                }
-                AF_INET6 -> {
-                    val source = bytes.plus(8)
-                    inet_ntop(AF_INET6, source, buffer, bufferSize.toUInt())
-                }
-                else -> null
-            }
-            if (result != null) buffer.toKString() else null
+        if (formatted.contains(':')) {
+            if (ipv6 == null) ipv6 = formatted
+        } else {
+            if (ipv4 == null) ipv4 = formatted
         }
-
-        if (family == AF_INET && ipv4 == null) ipv4 = formatted
-        if (family == AF_INET6 && ipv6 == null) ipv6 = formatted
     }
 
-    return ipv4 ?: ipv6
+    return ipv4 ?: ipv6 ?: service.hostName?.removeSuffix(".")
 }
 
 private fun readTxtRecords(service: NSNetService): Map<String, String> {
