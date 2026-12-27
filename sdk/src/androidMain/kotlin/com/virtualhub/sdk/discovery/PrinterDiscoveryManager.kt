@@ -8,24 +8,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
 /**
- * Metadata of a thermal printer discovered over local network via mDNS Zeroconf.
- */
-data class DiscoveredPrinter(
-    val serviceName: String,
-    val host: String,
-    val port: Int,
-    val paperWidthMm: Int = 80,
-    val dpi: Int = 203,
-    val attributes: Map<String, String> = emptyMap()
-)
-
-/**
  * Android Zeroconf mDNS discovery manager using native [NsdManager].
  * Discovers and resolves `_escpos._tcp` services on the local Wi-Fi / LAN network.
  */
 class PrinterDiscoveryManager(
     private val nsdManager: NsdManager
-) {
+) : PrinterDiscovery {
     constructor(context: Context) : this(
         context.getSystemService(Context.NSD_SERVICE) as NsdManager
     )
@@ -33,7 +21,7 @@ class PrinterDiscoveryManager(
     /**
      * Initiates asynchronous mDNS discovery for POS printer services.
      */
-    fun discoverPrinters(serviceType: String = "_escpos._tcp"): Flow<DiscoveredPrinter> = callbackFlow {
+    override fun discoverPrinters(serviceType: String): Flow<DiscoveredPrinter> = callbackFlow {
         val discoveryListener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(regType: String) {}
 
@@ -56,11 +44,7 @@ class PrinterDiscoveryManager(
                                 attrs[k] = v?.let { String(it, Charsets.UTF_8) } ?: ""
                             }
 
-                            val widthMm = attrs["paper_width"]?.toIntOrNull()
-                                ?: attrs["width"]?.toIntOrNull()
-                                ?: 80
-
-                            val dpi = attrs["dpi"]?.toIntOrNull() ?: 203
+                            val (widthMm, dpi) = parsePrinterAttributes(attrs)
 
                             val discovered = DiscoveredPrinter(
                                 serviceName = resolved.serviceName,
